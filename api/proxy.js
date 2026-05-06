@@ -24,7 +24,7 @@ export default async function handler(req, res) {
       `https://api.webflow.com/v2/collections/${collection}/items?limit=100`,
       {
         headers: {
-          'Authorization': 'Bearer YOUR_WEBFLOW_TOKEN_HERE',
+          'Authorization': 'Bearer 8fd2ef0a12d4d2cff87f6b59d3c46e824aa3ebe5aebb7498a687c2fd0560568b',
           'accept-version': '1.0.0',
         }
       }
