@@ -1,7 +1,8 @@
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  
+  res.setHeader('Access-Control-Allow-Headers', '*');
+
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
@@ -18,16 +19,19 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid collection' });
   }
 
-  const response = await fetch(
-    `https://api.webflow.com/v2/collections/${collection}/items?limit=100`,
-    {
-      headers: {
-        'Authorization': 'Bearer 8fd2ef0a12d4d2cff87f6b59d3c46e824aa3ebe5aebb7498a687c2fd0560568b',
-        'accept-version': '1.0.0',
+  try {
+    const response = await fetch(
+      `https://api.webflow.com/v2/collections/${collection}/items?limit=100`,
+      {
+        headers: {
+          'Authorization': 'Bearer YOUR_WEBFLOW_TOKEN_HERE',
+          'accept-version': '1.0.0',
+        }
       }
-    }
-  );
-
-  const data = await response.json();
-  return res.status(200).json(data);
+    );
+    const data = await response.json();
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 }
