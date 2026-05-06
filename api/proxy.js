@@ -11,11 +11,12 @@ export default async function handler(req, res) {
 
   const { collection } = req.query;
 
-  const ALLOWED = [
-    '69fa03f29bb6cdb91b5b2d42',
-    '69fa0421d2fddf153b1c21aa',
-    '69fa0456fc2bd2062dffb8e1',
-  ];
+const ALLOWED = [
+  '69fa03f29bb6cdb91b5b2d42',
+  '69fa0421d2fddf153b1c21aa',
+  '69fa0456fc2bd2062dffb8e1',
+  '63c0c54aa12dc34e83f55064',
+];
 
   if (!collection || !ALLOWED.includes(collection)) {
     res.status(400).json({ error: 'Invalid collection' });
