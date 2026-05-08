@@ -1224,13 +1224,31 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-// Auto-resize for iframe
+// Auto-resize for iframe - reliable version
 function reportHeight() {
-  window.parent.postMessage({ height: document.body.scrollHeight }, '*');
+  var h = Math.max(
+    document.body.scrollHeight,
+    document.body.offsetHeight,
+    document.documentElement.scrollHeight,
+    document.documentElement.offsetHeight
+  );
+  window.parent.postMessage({ height: h }, '*');
 }
-var ro = new ResizeObserver(reportHeight);
-ro.observe(document.body);
-reportHeight();
+
+// Report on load
+window.addEventListener('load', function() {
+  reportHeight();
+  setTimeout(reportHeight, 500);
+});
+
+// Report on any DOM changes
+var mo = new MutationObserver(function() { setTimeout(reportHeight, 100); });
+mo.observe(document.body, { childList: true, subtree: true, attributes: true });
+
+// Report on step changes
+var _goTo = goTo;
+goTo = function(n) { _goTo(n); setTimeout(reportHeight, 300); };
+
 </script>
 </body>
 </html>
