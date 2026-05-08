@@ -81,6 +81,11 @@
 
   .prog-label { font-size: 11px; color: var(--muted); white-space: nowrap; letter-spacing: .06em; text-transform: uppercase; display: none; }
   @media (min-width: 500px) { .prog-label { display: block; } }
+  @media (max-width: 520px) {
+    .progress-wrap { justify-content: center; gap: 12px; }
+    .prog-step { flex: none; }
+    .prog-label { display: none; }
+  }
   .prog-step.active .prog-label { color: var(--navy); font-weight: 500; }
 
   .step { display: none; }
@@ -321,6 +326,7 @@
   .product-card:hover { border-color: var(--navy-light); }
   .product-card.selected { border-color: var(--navy); border-width: 2px; box-shadow: 0 0 0 3px rgba(43,58,110,.1); }
   .product-card.hidden { display: none; }
+  .product-card.card-color-err { border: 2px solid #c0392b; }
 
   .card-check { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; transition: all .2s; z-index: 2; }
   .product-card.selected .card-check { background: var(--navy); border-color: var(--navy); }
@@ -535,18 +541,6 @@
         </div>
       </div>
 
-      <div class="field">
-        <div class="toggle-row">
-          <div>
-            <div class="toggle-label">Site Countdown Timer</div>
-            <div class="toggle-sub">Display a live countdown to the store closing date</div>
-          </div>
-          <label class="toggle">
-            <input type="checkbox" id="countdown">
-            <span class="toggle-track"></span>
-          </label>
-        </div>
-      </div>
     </div>
 
     <div class="field-group">
@@ -615,6 +609,7 @@
         Loading your product catalog…
       </div>
     </div>
+    <div class="err-msg" id="err_colors" style="padding:0 16px;margin-top:12px;">Please select at least one color for each product.</div>
 
     <div class="form-nav">
       <button class="btn btn-back" data-goto="1">← Back</button>
@@ -728,12 +723,6 @@ function handleShipping(val) {
   document.getElementById('bulk_address_wrap').classList.toggle('show', val === 'bulk');
   document.getElementById('err_shipping').classList.remove('show');
 }
-
-(function() {
-  var d = new Date();
-  d.setDate(d.getDate() + 14);
-  document.getElementById('delivery_date').min = d.toISOString().split('T')[0];
-})();
 
 async function loadProducts() {
   var container = document.getElementById('products-container');
@@ -902,6 +891,32 @@ function toggleColor(pid, cid, btn) {
   var set = selectedProducts[pid].colors;
   if (set.has(cid)) { set.delete(cid); btn.classList.remove('selected'); }
   else { set.add(cid); btn.classList.add('selected'); }
+  if (set.size > 0) {
+    var card = document.querySelector('.product-card[data-id="' + pid + '"]');
+    if (card) card.classList.remove('card-color-err');
+  }
+  var anyMissing = Object.keys(selectedProducts).some(function(id) {
+    return selectedProducts[id].colors.size === 0;
+  });
+  if (!anyMissing) document.getElementById('err_colors').classList.remove('show');
+}
+
+function validateColors() {
+  var missing = [];
+  Object.keys(selectedProducts).forEach(function(id) {
+    if (selectedProducts[id].colors.size === 0) missing.push(id);
+  });
+  document.querySelectorAll('.product-card.card-color-err').forEach(function(c) { c.classList.remove('card-color-err'); });
+  if (missing.length === 0) {
+    document.getElementById('err_colors').classList.remove('show');
+    return true;
+  }
+  missing.forEach(function(id) {
+    var card = document.querySelector('.product-card[data-id="' + id + '"]');
+    if (card) card.classList.add('card-color-err');
+  });
+  document.getElementById('err_colors').classList.add('show');
+  return false;
 }
 
 function updateSelCount() {
@@ -917,7 +932,6 @@ function buildSummary() {
   var shipping = document.querySelector('input[name="shipping"]:checked');
   var logo = document.getElementById('store_logo');
   var logoName = logo && logo.files[0] ? logo.files[0].name : 'Not provided';
-  var countdown = document.getElementById('countdown').checked;
   var prods = Object.values(selectedProducts);
 
   var prodRows = prods.map(function(item) {
@@ -943,7 +957,6 @@ function buildSummary() {
       '<div class="summary-row"><span class="s-label">Store Name</span><span class="s-val">' + g('store_name') + '</span></div>' +
       '<div class="summary-row"><span class="s-label">Logo</span><span class="s-val">' + logoName + '</span></div>' +
       '<div class="summary-row"><span class="s-label">Brand Color</span><span class="s-val"><span class="color-dot" style="background:' + g('brand_color') + '"></span>' + g('brand_color').toUpperCase() + '</span></div>' +
-      '<div class="summary-row"><span class="s-label">Countdown</span><span class="s-val">' + (countdown ? 'Yes' : 'No') + '</span></div>' +
       '<div class="summary-row"><span class="s-label">Delivery Deadline</span><span class="s-val">' + g('delivery_date') + '</span></div>' +
       '<div class="summary-row"><span class="s-label">Shipping</span><span class="s-val">' + (shipping ? (shipping.value === 'individual' ? 'Ship to each customer' : 'Bulk ship for distribution') : '—') + '</span></div>' +
       (shipping && shipping.value === 'bulk' ? '<div class="summary-row"><span class="s-label">Bulk Address</span><span class="s-val">' + g('bulk_address') + '</span></div>' : '') +
@@ -1039,7 +1052,6 @@ async function submitForm() {
     logoFileName:     logo && logo.files[0] ? logo.files[0].name : '',
     logoUrl:          cloudinaryLogoUrl || 'Not uploaded',
     brandColor:       g('brand_color'),
-    countdown:        document.getElementById('countdown').checked ? 'Yes' : 'No',
     isFundraiser:     document.getElementById('is_fundraiser').checked ? 'Yes' : 'No',
     fundraiserTier:   (function() { var t = document.querySelector('input[name="fundraiser_tier"]:checked'); return t ? t.value : ''; })(),
     deliveryDeadline: g('delivery_date'),
@@ -1097,7 +1109,6 @@ function resetForm() {
   activeCategory = 'all';
   document.querySelectorAll('input:not([type=color]):not([type=radio]):not([type=checkbox]), textarea').forEach(function(el) { el.value = ''; });
   document.querySelectorAll('input[type=radio]').forEach(function(el) { el.checked = false; });
-  document.getElementById('countdown').checked = false;
   document.getElementById('is_fundraiser').checked = false;
   cloudinaryLogoUrl = '';
   document.getElementById('logo-preview').classList.remove('show');
@@ -1126,9 +1137,22 @@ document.addEventListener('DOMContentLoaded', function() {
   var form = document.getElementById('progress-wrap') ? document : null;
   if (!form) return;
 
+  (function() {
+    var d = new Date();
+    d.setDate(d.getDate() + 7);
+    var dateStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var dateInput = document.getElementById('delivery_date');
+    dateInput.min = dateStr;
+    dateInput.value = dateStr;
+  })();
+
   document.addEventListener('click', function(e) {
     var el = e.target.closest('[data-goto]');
-    if (el) { goTo(parseInt(el.dataset.goto)); return; }
+    if (el) {
+      if (el.id === 'btn-to-review' && !validateColors()) return;
+      goTo(parseInt(el.dataset.goto));
+      return;
+    }
 
     var action = e.target.closest('[data-action]');
     if (!action) return;
