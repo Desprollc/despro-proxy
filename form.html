@@ -1223,6 +1223,14 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 
+
+// Auto-resize for iframe
+function reportHeight() {
+  window.parent.postMessage({ height: document.body.scrollHeight }, '*');
+}
+var ro = new ResizeObserver(reportHeight);
+ro.observe(document.body);
+reportHeight();
 </script>
 </body>
 </html>
