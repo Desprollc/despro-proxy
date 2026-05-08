@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Setup — Despro Graphics</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #2b3a6e;
+    --navy-dark: #1e2a52;
+    --navy-light: #3d4f8a;
+    --white: #ffffff;
+    --offwhite: #f7f8fc;
+    --light: #f0f2f8;
+    --muted: #7a809a;
+    --border: #dde1ee;
+    --border2: #c8cedf;
+    --text: #1a1d2e;
+    --error: #c0392b;
+    --radius: 6px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .page-wrap { max-width: 780px; margin: 0 auto; padding: 48px 24px 120px; }
+
+  .form-header { margin-bottom: 48px; border-bottom: 1px solid var(--border); padding-bottom: 32px; }
+
+  .form-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 44px); line-height: 1.1;
+    color: var(--navy-dark); font-weight: 400; text-transform: uppercase; letter-spacing: .02em;
+  }
+
+  .form-header h1 span {
+    display: block; font-family: 'DM Sans', sans-serif;
+    font-size: clamp(14px, 2vw, 16px); font-weight: 300; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .18em; margin-bottom: 6px;
+  }
+
+  .form-header p { color: var(--muted); margin-top: 14px; max-width: 520px; font-size: 14px; }
+
+  .despro-logo { height: 44px; margin-bottom: 28px; }
+
+  .accent-line { display: inline-block; width: 32px; height: 3px; background: var(--navy); border-radius: 2px; margin-bottom: 14px; }
+
+  /* Progress */
+  .progress-wrap { display: flex; align-items: center; margin-bottom: 48px; max-width: 520px; }
+
+  .prog-step { display: flex; align-items: center; gap: 8px; flex: 1; position: relative; }
+
+  .prog-step:not(:last-child)::after {
+    content: ''; position: absolute;
+    left: calc(24px + 8px); right: 8px; top: 12px;
+    height: 1px; background: var(--border); transition: background .4s;
+  }
+
+  .prog-step.done::after { background: var(--navy); }
+
+  .prog-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid var(--border2); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500; color: var(--muted);
+    flex-shrink: 0; transition: all .3s; z-index: 1; position: relative;
+  }
+
+  .prog-step.active .prog-dot { border-color: var(--navy); color: var(--navy); }
+  .prog-step.done .prog-dot { background: var(--navy); border-color: var(--navy); color: var(--white); }
+
+  .prog-label { font-size: 11px; color: var(--muted); white-space: nowrap; letter-spacing: .06em; text-transform: uppercase; display: none; }
+  @media (min-width: 500px) { .prog-label { display: block; } }
+  .prog-step.active .prog-label { color: var(--navy); font-weight: 500; }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeUp .3s ease; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-size: 20px; font-weight: 500; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--navy-dark); margin-bottom: 4px;
+    padding: 16px 16px 0 16px;
+  }
+
+  .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; padding: 0 16px 4px 16px; }
+
+  .field-group {
+    background: var(--offwhite); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 16px;
+  }
+
+  .field-group-title {
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--navy); font-weight: 500; margin-bottom: 20px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block; font-size: 12px; font-weight: 500; color: var(--text);
+    margin-bottom: 6px; letter-spacing: .04em; text-transform: uppercase;
+  }
+
+  label .req { color: var(--navy); margin-left: 2px; }
+  label .opt { color: var(--muted); font-weight: 400; font-size: 11px; margin-left: 4px; text-transform: none; letter-spacing: 0; }
+
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="date"], input[type="file"], textarea, select {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border2);
+    border-radius: var(--radius); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text); background: var(--white);
+    transition: border-color .2s, box-shadow .2s; outline: none; appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(43,58,110,.08); }
+  input.err, select.err, textarea.err { border-color: var(--error); box-shadow: 0 0 0 3px rgba(192,57,43,.08); }
+
+  .err-msg { font-size: 11px; color: var(--error); margin-top: 4px; display: none; }
+  .err-msg.show { display: block; }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a809a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer;
+  }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+
+  .color-wrap { display: flex; align-items: center; gap: 10px; }
+
+  input[type="color"] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--border2); border-radius: var(--radius); cursor: pointer; background: var(--white); }
+
+  .color-hex { font-size: 13px; color: var(--muted); font-family: monospace; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 14px; color: var(--text); }
+  .toggle-sub { font-size: 12px; color: var(--muted); }
+  .toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track { position: absolute; inset: 0; background: var(--border2); border-radius: 11px; cursor: pointer; transition: background .2s; }
+  .toggle-track::after { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .toggle input:checked + .toggle-track { background: var(--navy); }
+  .toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+
+  .conditional { margin-top: 14px; padding: 16px; background: var(--light); border-radius: var(--radius); border: 1px solid var(--border); display: none; }
+  .conditional.show { display: block; animation: fadeUp .2s ease; }
+
+  .radio-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .radio-pill { display: contents; }
+  .radio-pill input { display: none; }
+  .radio-pill label { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border: 1.5px solid var(--border2); border-radius: 100px; cursor: pointer; font-size: 13px; font-weight: 400; color: var(--muted); background: var(--white); transition: all .2s; margin: 0; letter-spacing: .02em; text-transform: none; }
+  .radio-pill label:hover { border-color: var(--navy); color: var(--navy); }
+  .radio-pill input:checked + label { border-color: var(--navy); border-width: 2px; color: var(--navy); background: var(--light); font-weight: 500; }
+
+  /* Search */
+  .product-search-wrap {
+    margin-bottom: 16px;
+    padding: 0 16px;
+  }
+
+  .product-search {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none'%3E%3Ccircle cx='6.5' cy='6.5' r='5' stroke='%237a809a' stroke-width='1.5'/%3E%3Cpath d='M10.5 10.5L14 14' stroke='%237a809a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 12px center;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+
+  .product-search:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(43,58,110,.08);
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 32px;
+    color: var(--muted);
+    font-size: 14px;
+    grid-column: 1 / -1;
+  }
+
+  /* Logo upload */
+  .logo-hint { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.5; font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+  .logo-preview {
+    display: none; margin-top: 10px; padding: 10px 14px;
+    background: var(--light); border: 1px solid var(--border);
+    border-radius: var(--radius); font-size: 13px; color: var(--text);
+    align-items: center; gap: 10px;
+  }
+  .logo-preview.show { display: flex; }
+  .logo-preview-thumb { width: 36px; height: 36px; border-radius: 4px; object-fit: contain; background: var(--white); border: 1px solid var(--border); flex-shrink: 0; }
+  .logo-preview-info { flex: 1; overflow: hidden; }
+  .logo-preview-name { font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .logo-preview-status { font-size: 11px; margin-top: 2px; }
+  .logo-preview-status.uploading { color: var(--navy); }
+  .logo-preview-status.done { color: #2e7d52; }
+  .logo-preview-status.error { color: var(--error); }
+
+  .upload-progress { height: 3px; background: var(--border); border-radius: 2px; margin-top: 6px; display: none; overflow: hidden; }
+  .upload-progress.show { display: block; }
+  .upload-progress-bar { height: 100%; background: var(--navy); border-radius: 2px; width: 0%; transition: width .3s; }
+
+  /* Fundraiser tiers */
+  .fundraiser-tiers {
+    display: none;
+    margin-top: 16px;
+    animation: fadeUp .2s ease;
+  }
+
+  .fundraiser-tiers.show { display: block; }
+
+  .tier-options { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+
+  .tier-option { display: contents; }
+  .tier-option input { display: none; }
+
+  .tier-option label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all .2s;
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    font-size: 14px;
+    background: var(--white);
+  }
+
+  .tier-option label:hover { border-color: var(--navy); }
+
+  .tier-option input:checked + label {
+    border-color: var(--navy);
+    border-width: 2px;
+    background: var(--light);
+  }
+
+  .tier-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tier-option input:checked + label .tier-dot {
+    border-color: var(--navy);
+    background: var(--navy);
+  }
+
+  .tier-option input:checked + label .tier-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  .tier-info { flex: 1; }
+  .tier-name { font-weight: 500; color: var(--navy-dark); font-size: 14px; }
+  .tier-pct { font-size: 13px; color: var(--navy); font-weight: 500; }
+  .tier-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+
+  /* Category filters */
+  .cat-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; padding: 0 16px; }
+
+  .cat-btn {
+    padding: 6px 16px; border-radius: 100px; border: 1.5px solid var(--border2);
+    background: var(--white); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer;
+    transition: all .2s; letter-spacing: .04em; text-transform: uppercase;
+  }
+
+  .cat-btn:hover { border-color: var(--navy); color: var(--navy); }
+  .cat-btn.active { background: var(--navy); border-color: var(--navy); color: var(--white); }
+
+  /* Products */
+  .products-loading { text-align: center; padding: 48px 24px; color: var(--muted); font-size: 14px; }
+
+  .loader { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--navy); border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 14px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+
+  @media (max-width: 520px) { .products-grid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+  .product-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: border-color .2s, box-shadow .2s; position: relative; }
+  .product-card:hover { border-color: var(--navy-light); }
+  .product-card.selected { border-color: var(--navy); border-width: 2px; box-shadow: 0 0 0 3px rgba(43,58,110,.1); }
+  .product-card.hidden { display: none; }
+
+  .card-check { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; transition: all .2s; z-index: 2; }
+  .product-card.selected .card-check { background: var(--navy); border-color: var(--navy); }
+  .card-check svg { display: none; }
+  .product-card.selected .card-check svg { display: block; }
+
+  .card-img { width: 100%; height: 150px; object-fit: cover; background: var(--light); display: block; }
+  .card-img-placeholder { width: 100%; height: 150px; background: var(--light); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+  @media (max-width: 520px) { .card-img, .card-img-placeholder { height: 110px; } }
+
+  .card-body { padding: 12px 14px; }
+  .card-name { font-size: 13px; font-weight: 500; line-height: 1.3; margin-bottom: 3px; color: var(--text); }
+  .card-price { font-size: 12px; color: var(--navy); font-weight: 500; }
+
+  .product-options { padding: 12px 14px; border-top: 1px solid var(--border); background: var(--offwhite); display: none; }
+  .product-card.selected .product-options { display: block; }
+
+  .options-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 8px; }
+
+  .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .color-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: all .15s; outline: none; }
+  .color-swatch.selected { border-color: var(--navy-dark); box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--navy-dark); }
+
+  .no-options { font-size: 12px; color: var(--muted); font-style: italic; }
+
+  .form-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 40px; padding-top: 24px; padding-bottom: 16px; border-top: 1px solid var(--border); }
+
+  .btn { padding: 11px 28px; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; border: 1.5px solid transparent; letter-spacing: .08em; text-transform: uppercase; }
+  .btn-back { background: transparent; border-color: var(--border2); color: var(--muted); }
+  .btn-back:hover { border-color: var(--navy); color: var(--navy); }
+  .btn-next { background: var(--navy); color: var(--white); border-color: var(--navy); min-width: 140px; }
+  .btn-next:hover { background: var(--navy-dark); border-color: var(--navy-dark); }
+  .btn-next:disabled { background: var(--border); border-color: var(--border); color: var(--muted); cursor: not-allowed; }
+  .btn-submit { background: var(--navy); color: var(--white); border-color: var(--navy); min-width: 160px; }
+  .btn-submit:hover { background: var(--navy-dark); border-color: var(--navy-dark); }
+
+  .summary-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
+  .summary-card-head { padding: 12px 20px; background: var(--navy); color: var(--white); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; }
+  .summary-card-body { padding: 20px; }
+  .summary-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px; gap: 16px; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .s-label { color: var(--muted); flex-shrink: 0; font-size: 13px; }
+  .summary-row .s-val { font-weight: 500; text-align: right; color: var(--text); }
+
+  .summary-product { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .summary-product:last-child { border-bottom: none; }
+  .summary-product .sp-name { font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+  .summary-product .sp-detail { font-size: 12px; color: var(--muted); }
+
+  .color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; border: 1px solid rgba(0,0,0,.15); vertical-align: middle; }
+
+  .success-screen { text-align: center; padding: 64px 24px; }
+  .success-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+  .success-screen h2 { font-size: 24px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--navy-dark); margin-bottom: 12px; }
+  .success-screen p { color: var(--muted); max-width: 440px; margin: 0 auto 28px; font-size: 14px; line-height: 1.7; }
+
+  .submitting-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,.9); z-index: 100; align-items: center; justify-content: center; flex-direction: column; gap: 14px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }
+  .submitting-overlay.show { display: flex; }
+
+  .sel-count { font-size: 12px; color: var(--navy); background: var(--light); border: 1px solid var(--border); padding: 3px 12px; border-radius: 100px; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+
+<div class="submitting-overlay" id="submitting-overlay">
+  <div class="loader"></div>
+  Submitting your setup…
+</div>
+
+<div class="page-wrap">
+
+  <div class="form-header">
+    <img class="despro-logo" src="https://cdn.prod.website-files.com/5b3e944c497bf7f439a5340e/6334ac78b3ac608f823dcdb7_Logo%20Design.png" alt="Despro Graphics">
+    <div class="accent-line"></div>
+    <h1><span>Fundraiser Store Setup</span>Let's Build<br>Your Store.</h1>
+    <p>Fill out the form below and we'll take it from there. Once confirmed, our team will be in touch within 1–2 business days to finalize your store.</p>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="prog-step active" id="ps0"><div class="prog-dot">1</div><span class="prog-label">Organization</span></div>
+    <div class="prog-step" id="ps1"><div class="prog-dot">2</div><span class="prog-label">Store Details</span></div>
+    <div class="prog-step" id="ps2"><div class="prog-dot">3</div><span class="prog-label">Products</span></div>
+    <div class="prog-step" id="ps3"><div class="prog-dot">4</div><span class="prog-label">Review</span></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step active" id="step0">
+    <p class="section-title">Organization Info</p>
+    <p class="section-sub">Tell us about your organization and who we'll be working with.</p>
+
+    <div class="field-group">
+      <div class="field-group-title">Contact Details</div>
+
+      <div class="field">
+        <label>Organization Name <span class="req">*</span></label>
+        <input type="text" id="org_name" placeholder="e.g. Lincoln Elementary PTA">
+        <div class="err-msg" id="err_org_name">Please enter your organization name.</div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Contact Name <span class="req">*</span></label>
+          <input type="text" id="contact_name" placeholder="Full name">
+          <div class="err-msg" id="err_contact_name">Please enter a contact name.</div>
+        </div>
+        <div class="field">
+          <label>Phone Number <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="(555) 000-0000">
+          <div class="err-msg" id="err_phone">Please enter a phone number.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Email Address <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="you@organization.org">
+        <div class="err-msg" id="err_email">Please enter a valid email address.</div>
+      </div>
+    </div>
+
+    <div class="form-nav">
+      <span></span>
+      <button class="btn btn-next" data-goto="1">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step1">
+    <p class="section-title">Store Details</p>
+    <p class="section-sub">Tell us how you'd like your store to look and how orders will be fulfilled.</p>
+
+    <div class="field-group">
+      <div class="field-group-title">Branding</div>
+
+      <div class="field">
+        <label>Store Name <span class="req">*</span></label>
+        <input type="text" id="store_name" placeholder="e.g. Lincoln Spring Fundraiser 2025">
+        <div class="err-msg" id="err_store_name">Please enter a store name.</div>
+      </div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Fundraiser Store</div>
+            <div class="toggle-sub">A portion of each sale will go toward your organization's fundraising goal</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="is_fundraiser" data-action="fundraiser">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="fundraiser-tiers" id="fundraiser_tiers">
+        <label>Fundraiser Tier <span class="req">*</span></label>
+        <div class="tier-options">
+          <div class="tier-option">
+            <input type="radio" id="tier_standard" name="fundraiser_tier" value="standard">
+            <label for="tier_standard">
+              <div class="tier-dot"></div>
+              <div class="tier-info">
+                <div class="tier-name">Standard <span class="tier-pct">— 15%</span></div>
+                <div class="tier-desc">Lower prices drive more sales and higher volume. Best for schools and large groups where broad participation matters most.</div>
+              </div>
+            </label>
+          </div>
+          <div class="tier-option">
+            <input type="radio" id="tier_plus" name="fundraiser_tier" value="plus">
+            <label for="tier_plus">
+              <div class="tier-dot"></div>
+              <div class="tier-info">
+                <div class="tier-name">Plus <span class="tier-pct">— 20%</span></div>
+                <div class="tier-desc">A balanced approach with competitive pricing. The most popular choice for most fundraising organizations.</div>
+              </div>
+            </label>
+          </div>
+          <div class="tier-option">
+            <input type="radio" id="tier_premium" name="fundraiser_tier" value="premium">
+            <label for="tier_premium">
+              <div class="tier-dot"></div>
+              <div class="tier-info">
+                <div class="tier-name">Premium <span class="tier-pct">— 25%</span></div>
+                <div class="tier-desc">Maximum profit per item. Higher prices may reduce sales volume but earns more per purchase.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="err-msg" id="err_fundraiser_tier">Please select a fundraiser tier.</div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Store Logo <span class="opt">optional — .png only</span></label>
+          <input type="file" id="store_logo" accept=".png,image/png" data-action="logo">
+          <div class="logo-hint">This logo will be used for your store's branding — header, favicon, and overall site design. Apparel graphics will be handled separately during the mockup process.</div>
+          <div class="logo-preview" id="logo-preview">
+            <img class="logo-preview-thumb" id="logo-thumb" src="" alt="Logo preview">
+            <div class="logo-preview-info">
+              <div class="logo-preview-name" id="logo-preview-name"></div>
+              <div class="logo-preview-status" id="logo-preview-status"></div>
+              <div class="upload-progress" id="upload-progress"><div class="upload-progress-bar" id="upload-progress-bar"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Brand Color <span class="opt">optional</span></label>
+          <div class="color-wrap">
+            <input type="color" id="brand_color" value="#2b3a6e" data-action="colorpick">
+            <span class="color-hex" id="hex_display">#2B3A6E</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Site Countdown Timer</div>
+            <div class="toggle-sub">Display a live countdown to the store closing date</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="countdown">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-group-title">Fulfillment</div>
+
+      <div class="field">
+        <label>Desired Delivery Deadline <span class="req">*</span></label>
+        <input type="date" id="delivery_date">
+        <div class="err-msg" id="err_delivery_date">Please select a delivery deadline.</div>
+      </div>
+
+      <div class="field">
+        <label>Shipping Preference <span class="req">*</span></label>
+        <div class="radio-pills">
+          <div class="radio-pill">
+            <input type="radio" id="ship_individual" name="shipping" value="individual" onchange="handleShipping(this.value)">
+            <label for="ship_individual">Ship to each customer individually</label>
+          </div>
+          <div class="radio-pill">
+            <input type="radio" id="ship_bulk" name="shipping" value="bulk" onchange="handleShipping(this.value)">
+            <label for="ship_bulk">Bulk ship for self-distribution</label>
+          </div>
+        </div>
+        <div class="err-msg" id="err_shipping">Please select a shipping preference.</div>
+
+        <div class="conditional" id="bulk_address_wrap">
+          <div class="field" style="margin-bottom:0">
+            <label>Bulk Delivery Address <span class="req">*</span></label>
+            <input type="text" id="bulk_address" placeholder="Street address, City, State, ZIP">
+            <div class="err-msg" id="err_bulk_address">Please enter the delivery address.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label>Special Notes <span class="opt">optional</span></label>
+        <textarea id="notes" placeholder="Any special requests, deadlines, or info our team should know…"></textarea>
+      </div>
+    </div>
+
+    <div class="form-nav">
+      <button class="btn btn-back" data-goto="0">← Back</button>
+      <button class="btn btn-next" data-goto="2">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step2">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px">
+      <p class="section-title" style="margin-bottom:0">Select Products</p>
+      <span class="sel-count" id="sel-count" style="display:none">0 selected</span>
+    </div>
+    <p class="section-sub">Choose the products you'd like to offer. Select your preferred colors for each item.</p>
+
+    <div class="product-search-wrap">
+<input type="text" class="product-search" id="product-search" placeholder="Search by product name or SKU…" data-action="search">
+    </div>
+
+    <div id="cat-filter-wrap" style="display:none">
+      <div class="cat-filters" id="cat-filters"></div>
+    </div>
+
+    <div id="products-container">
+      <div class="products-loading">
+        <div class="loader"></div>
+        Loading your product catalog…
+      </div>
+    </div>
+
+    <div class="form-nav">
+      <button class="btn btn-back" data-goto="1">← Back</button>
+      <button class="btn btn-next" id="btn-to-review" data-goto="3" disabled>Review Setup →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step" id="step3">
+    <p class="section-title">Review Your Setup</p>
+    <p class="section-sub">Everything look good? Hit submit and we'll be in touch to finalize your store.</p>
+
+    <div id="summary-content"></div>
+
+    <div class="form-nav">
+      <button class="btn btn-back" data-goto="2">← Back</button>
+      <button class="btn btn-submit" data-action="submit">Submit Setup ✓</button>
+    </div>
+  </div>
+
+  <!-- Success -->
+  <div class="step" id="step-success">
+    <div class="success-screen">
+      <div class="success-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M6 14l6 6 10-12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Setup Submitted!</h2>
+      <p>We've received your store setup and sent a confirmation to <strong id="confirm-email"></strong>. Our team will review your selections and reach out within 1–2 business days to get everything finalized.</p>
+      <button class="btn btn-next" data-action="reset">Start a new setup</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PRODUCTS_COLLECTION_ID = '69fa03f29bb6cdb91b5b2d42';
+const COLORS_COLLECTION_ID      = '69fa0421d2fddf153b1c21aa';
+const CATEGORIES_COLLECTION_ID  = '69fb5dec1a31b4775664a462';
+const PROXY_URL              = 'https://despro-proxy.vercel.app/api/proxy';
+const ZAPIER_WEBHOOK         = 'https://hooks.zapier.com/hooks/catch/16569638/4yumv5s/';
+const CLOUDINARY_CLOUD       = 'dfymfwtsg';
+const CLOUDINARY_PRESET      = 'dpstore-logos';
+const CLOUDINARY_CLOUD       = 'dfymfwtsg';
+const CLOUDINARY_PRESET      = 'dpstore-logos';
+
+let currentStep = 0;
+let allProducts = [];
+let allColors = {};
+let selectedProducts = {};
+let activeCategory = 'all';
+
+const STEPS = ['step0','step1','step2','step3','step-success'];
+const PROG  = ['ps0','ps1','ps2','ps3'];
+
+function goTo(n) {
+  if (!validate(currentStep)) return;
+  STEPS.forEach(function(s,i) { document.getElementById(s).classList.toggle('active', i === n); });
+  PROG.forEach(function(p,i) {
+    var el = document.getElementById(p);
+    if (!el) return;
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    if (i === n) el.classList.add('active');
+  });
+  currentStep = n;
+  if (n === 2 && allProducts.length === 0) loadProducts();
+  if (n === 3) buildSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validate(step) {
+  var ok = true;
+  function check(id, errId, condition) {
+    var el = document.getElementById(id);
+    var err = document.getElementById(errId);
+    var fail = condition ? condition(el) : !el.value.trim();
+    if (el) el.classList.toggle('err', fail);
+    if (err) err.classList.toggle('show', fail);
+    if (fail) ok = false;
+  }
+  if (step === 0) {
+    check('org_name',     'err_org_name');
+    check('contact_name', 'err_contact_name');
+    check('phone',        'err_phone');
+    check('email',        'err_email', function(el) { return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value); });
+  }
+  if (step === 1) {
+    check('store_name',    'err_store_name');
+    check('delivery_date', 'err_delivery_date');
+    if (document.getElementById('is_fundraiser').checked) {
+      var tier = document.querySelector('input[name="fundraiser_tier"]:checked');
+      var errTier = document.getElementById('err_fundraiser_tier');
+      if (!tier) { errTier.classList.add('show'); ok = false; }
+      else errTier.classList.remove('show');
+    }
+    var shipping = document.querySelector('input[name="shipping"]:checked');
+    var errShip  = document.getElementById('err_shipping');
+    if (!shipping) { errShip.classList.add('show'); ok = false; }
+    else errShip.classList.remove('show');
+    if (shipping && shipping.value === 'bulk') check('bulk_address', 'err_bulk_address');
+  }
+  return ok;
+}
+
+function handleFundraiser(checked) {
+  document.getElementById('fundraiser_tiers').classList.toggle('show', checked);
+  if (!checked) {
+    document.querySelectorAll('input[name="fundraiser_tier"]').forEach(function(r) { r.checked = false; });
+  }
+}
+
+function handleShipping(val) {
+  document.getElementById('bulk_address_wrap').classList.toggle('show', val === 'bulk');
+  document.getElementById('err_shipping').classList.remove('show');
+}
+
+(function() {
+  var d = new Date();
+  d.setDate(d.getDate() + 14);
+  document.getElementById('delivery_date').min = d.toISOString().split('T')[0];
+})();
+
+async function loadProducts() {
+  var container = document.getElementById('products-container');
+  try {
+    var results = await Promise.all([
+      fetch(PROXY_URL + '?collection=' + COLORS_COLLECTION_ID).then(function(r) { return r.json(); }),
+      fetch(PROXY_URL + '?collection=' + PRODUCTS_COLLECTION_ID).then(function(r) { return r.json(); }),
+      fetch(PROXY_URL + '?collection=' + CATEGORIES_COLLECTION_ID).then(function(r) { return r.json(); })
+    ]);
+    var colorsData      = results[0];
+    var productsData    = results[1];
+    var categoriesData  = results[2];
+
+
+    var allCategories = {};
+    (categoriesData.items || []).forEach(function(item) {
+      allCategories[item.id] = item.fieldData.name;
+    });
+
+    (colorsData.items || []).forEach(function(item) {
+      allColors[item.id] = { name: item.fieldData.name, hex: item.fieldData.hex || '#cccccc' };
+    });
+
+    allProducts = (productsData.items || []).filter(function(p) { return !p.isArchived && !p.isDraft; });
+    renderCategoryFilters(allCategories);
+    renderProducts(allCategories);
+  } catch(err) {
+    container.innerHTML = '<div style="padding:32px;text-align:center;color:#c0392b;font-size:14px;">Could not load products. Please refresh and try again.<br><small style="color:#999;margin-top:8px;display:block">' + err.message + '</small></div>';
+  }
+}
+
+function renderCategoryFilters(allCategories) {
+  var catIdSet = new Set();
+  allProducts.forEach(function(p) {
+    var c = p.fieldData['product-category-s-2'];
+    if (Array.isArray(c)) c.forEach(function(id) { catIdSet.add(id); });
+    else if (c) catIdSet.add(c);
+  });
+  var catIds = Array.from(catIdSet);
+  if (catIds.length < 2) return;
+
+  // Enforce our preferred category order
+  var ORDER = ['Tops', 'Polos', 'Hoodies, Sweatshirts & 1/4 Zip', 'Outerwear', 'Bottoms', 'Headwear', 'Accessories'];
+
+  // Build a name->id map for sorting
+  var nameToId = {};
+  catIds.forEach(function(id) { if (allCategories[id]) nameToId[allCategories[id]] = id; });
+
+  // Sort catIds by our preferred order, append any unknown ones at the end
+  var sorted = ORDER.filter(function(name) { return nameToId[name]; }).map(function(name) { return nameToId[name]; });
+  catIds.forEach(function(id) { if (sorted.indexOf(id) === -1) sorted.push(id); });
+
+  var filterEl = document.getElementById('cat-filters');
+  var allCats = ['all'].concat(sorted);
+  filterEl.innerHTML = allCats.map(function(catId) {
+    var label = catId === 'all' ? 'All Products' : (allCategories[catId] || catId);
+    var filterVal = catId === 'all' ? 'all' : label;
+    return '<button class="cat-btn ' + (catId === 'all' ? 'active' : '') + '" onclick="filterCategory(\'' + filterVal + '\')">' + label + '</button>';
+  }).join('');
+  document.getElementById('cat-filter-wrap').style.display = 'block';
+}
+
+function filterCategory(cat) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(function(btn) {
+    var isActive = (cat === 'all' && btn.textContent === 'All Products') || btn.textContent === cat;
+    btn.classList.toggle('active', isActive);
+  });
+  var query = document.getElementById('product-search') ? document.getElementById('product-search').value : '';
+  searchProducts(query);
+}
+
+function searchProducts(query) {
+  var q = query.toLowerCase().trim();
+  var cards = document.querySelectorAll('.product-card');
+  var visibleCount = 0;
+
+  cards.forEach(function(card) {
+    var name = (card.dataset.name || '').toLowerCase();
+    var sku = (card.dataset.sku || '').toLowerCase();
+    var matchesSearch = !q || name.includes(q) || sku.includes(q);
+    var cardCats = card.dataset.category ? card.dataset.category.split('|') : [];
+    var matchesCat = activeCategory === 'all' || cardCats.indexOf(activeCategory) !== -1;
+    var show = matchesSearch && matchesCat;
+    card.classList.toggle('hidden', !show);
+    if (show) visibleCount++;
+  });
+
+  var noResults = document.getElementById('no-results-msg');
+  if (noResults) noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+}
+
+function renderProducts(allCategories) {
+  var container = document.getElementById('products-container');
+  if (!allProducts.length) {
+    container.innerHTML = '<div style="padding:32px;text-align:center;color:#6b6860;font-size:14px;">No products found in catalog.</div>';
+    return;
+  }
+
+  var grid = document.createElement('div');
+  grid.className = 'products-grid';
+
+  allProducts.forEach(function(product) {
+    var fd = product.fieldData;
+    var id = product.id;
+    var imgUrl = fd['product-images'] && fd['product-images'][0] ? fd['product-images'][0].url : null;
+    var price = fd['starting-at-price'] ? 'Starting at $' + Number(fd['starting-at-price']).toFixed(2) : '';
+    var colorIds = fd['colors-offered'] || [];
+    var categoryIds = fd['product-category-s-2'] || [];
+    if (!Array.isArray(categoryIds)) categoryIds = categoryIds ? [categoryIds] : [];
+    var categoryNames = categoryIds.map(function(id) { return allCategories && allCategories[id] ? allCategories[id] : ''; }).filter(Boolean);
+    var category = categoryNames.join('|');
+
+    var card = document.createElement('div');
+    card.className = 'product-card';
+    card.dataset.id = id;
+    card.dataset.category = category;
+    card.dataset.name = fd.name || '';
+    card.dataset.sku = fd.sku || '';
+
+    var colorSwatches = colorIds.length
+      ? colorIds.map(function(cid) {
+          var c = allColors[cid];
+          if (!c) return '';
+          return '<button class="color-swatch" data-cid="' + cid + '" title="' + c.name + '" style="background:' + c.hex + '" onclick="toggleColor(\'' + id + '\',\'' + cid + '\',this)"></button>';
+        }).join('')
+      : '<span class="no-options">No colors listed</span>';
+
+    card.innerHTML =
+      '<div class="card-check"><svg width="12" height="10" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      (imgUrl ? '<img class="card-img" src="' + imgUrl + '" alt="' + fd.name + '" loading="lazy">' : '<div class="card-img-placeholder">' + fd.name.slice(0,3).toUpperCase() + '</div>') +
+      '<div class="card-body"><div class="card-name">' + fd.name + '</div>' + (fd.sku ? '<div style="font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.04em">SKU: ' + fd.sku + '</div>' : '') + (price ? '<div class="card-price">' + price + '</div>' : '') + '</div>' +
+      '<div class="product-options"><div class="options-label">Select Colors</div><div class="color-swatches">' + colorSwatches + '</div></div>';
+
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('.color-swatch')) return;
+      toggleProduct(id, card, product);
+    });
+
+    grid.appendChild(card);
+  });
+
+  var noMsg = document.createElement('div');
+  noMsg.id = 'no-results-msg';
+  noMsg.className = 'no-results';
+  noMsg.style.display = 'none';
+  noMsg.textContent = 'No products match your search.';
+  container.innerHTML = '';
+  container.appendChild(grid);
+  container.appendChild(noMsg);
+}
+
+function toggleProduct(id, card, product) {
+  if (selectedProducts[id]) {
+    delete selectedProducts[id];
+    card.classList.remove('selected');
+  } else {
+    selectedProducts[id] = { product: product, colors: new Set() };
+    card.classList.add('selected');
+  }
+  updateSelCount();
+}
+
+function toggleColor(pid, cid, btn) {
+  if (!selectedProducts[pid]) return;
+  var set = selectedProducts[pid].colors;
+  if (set.has(cid)) { set.delete(cid); btn.classList.remove('selected'); }
+  else { set.add(cid); btn.classList.add('selected'); }
+}
+
+function updateSelCount() {
+  var n = Object.keys(selectedProducts).length;
+  var el = document.getElementById('sel-count');
+  el.textContent = n + ' selected';
+  el.style.display = n > 0 ? 'inline-block' : 'none';
+  document.getElementById('btn-to-review').disabled = n === 0;
+}
+
+function buildSummary() {
+  function g(id) { return (document.getElementById(id) || {}).value || '—'; }
+  var shipping = document.querySelector('input[name="shipping"]:checked');
+  var logo = document.getElementById('store_logo');
+  var logoName = logo && logo.files[0] ? logo.files[0].name : 'Not provided';
+  var countdown = document.getElementById('countdown').checked;
+  var prods = Object.values(selectedProducts);
+
+  var prodRows = prods.map(function(item) {
+    var fd = item.product.fieldData;
+    var colorNames = Array.from(item.colors).map(function(cid) {
+      var c = allColors[cid];
+      return c ? '<span class="color-dot" style="background:' + c.hex + '"></span>' + c.name : '';
+    }).join(', ');
+    return '<div class="summary-product">' +
+      '<div class="sp-name">' + fd.name + (fd['starting-at-price'] ? ' <span style="font-weight:400;color:var(--navy);font-size:12px">— Starting at $' + Number(fd['starting-at-price']).toFixed(2) + '</span>' : '') + '</div>' +
+      '<div class="sp-detail">' + (colorNames || 'No colors selected') + '</div>' +
+    '</div>';
+  }).join('');
+
+  document.getElementById('summary-content').innerHTML =
+    '<div class="summary-card"><div class="summary-card-head">Organization</div><div class="summary-card-body">' +
+      '<div class="summary-row"><span class="s-label">Organization</span><span class="s-val">' + g('org_name') + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Contact</span><span class="s-val">' + g('contact_name') + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Email</span><span class="s-val">' + g('email') + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Phone</span><span class="s-val">' + g('phone') + '</span></div>' +
+    '</div></div>' +
+    '<div class="summary-card"><div class="summary-card-head">Store Details</div><div class="summary-card-body">' +
+      '<div class="summary-row"><span class="s-label">Store Name</span><span class="s-val">' + g('store_name') + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Logo</span><span class="s-val">' + logoName + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Brand Color</span><span class="s-val"><span class="color-dot" style="background:' + g('brand_color') + '"></span>' + g('brand_color').toUpperCase() + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Countdown</span><span class="s-val">' + (countdown ? 'Yes' : 'No') + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Delivery Deadline</span><span class="s-val">' + g('delivery_date') + '</span></div>' +
+      '<div class="summary-row"><span class="s-label">Shipping</span><span class="s-val">' + (shipping ? (shipping.value === 'individual' ? 'Ship to each customer' : 'Bulk ship for distribution') : '—') + '</span></div>' +
+      (shipping && shipping.value === 'bulk' ? '<div class="summary-row"><span class="s-label">Bulk Address</span><span class="s-val">' + g('bulk_address') + '</span></div>' : '') +
+      (g('notes') !== '—' ? '<div class="summary-row"><span class="s-label">Notes</span><span class="s-val">' + g('notes') + '</span></div>' : '') +
+    '</div></div>' +
+    '<div class="summary-card"><div class="summary-card-head">Selected Products (' + prods.length + ')</div><div class="summary-card-body">' + prodRows + '</div></div>';
+}
+
+var cloudinaryLogoUrl = '';
+
+function handleLogoSelect(input) {
+  var file = input.files[0];
+  if (!file) return;
+
+  var preview = document.getElementById('logo-preview');
+  var thumb = document.getElementById('logo-thumb');
+  var name = document.getElementById('logo-preview-name');
+  var status = document.getElementById('logo-preview-status');
+  var progress = document.getElementById('upload-progress');
+  var bar = document.getElementById('upload-progress-bar');
+
+  // Show preview
+  var reader = new FileReader();
+  reader.onload = function(e) { thumb.src = e.target.result; };
+  reader.readAsDataURL(file);
+
+  name.textContent = file.name;
+  status.textContent = 'Uploading to secure storage…';
+  status.className = 'logo-preview-status uploading';
+  progress.classList.add('show');
+  bar.style.width = '0%';
+  preview.classList.add('show');
+  cloudinaryLogoUrl = '';
+
+  // Upload to Cloudinary
+  var formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', CLOUDINARY_PRESET);
+  formData.append('folder', 'dpstore-logos');
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', 'https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload');
+
+  xhr.upload.onprogress = function(e) {
+    if (e.lengthComputable) {
+      bar.style.width = Math.round((e.loaded / e.total) * 100) + '%';
+    }
+  };
+
+  xhr.onload = function() {
+    if (xhr.status === 200) {
+      var res = JSON.parse(xhr.responseText);
+      cloudinaryLogoUrl = res.secure_url;
+      status.textContent = '✓ Uploaded successfully';
+      status.className = 'logo-preview-status done';
+      bar.style.width = '100%';
+      setTimeout(function() { progress.classList.remove('show'); }, 800);
+    } else {
+      status.textContent = 'Upload failed — logo will be noted but not attached';
+      status.className = 'logo-preview-status error';
+      progress.classList.remove('show');
+    }
+  };
+
+  xhr.onerror = function() {
+    status.textContent = 'Upload failed — logo will be noted but not attached';
+    status.className = 'logo-preview-status error';
+    progress.classList.remove('show');
+  };
+
+  xhr.send(formData);
+}
+
+var cloudinaryLogoUrl = '';
+
+function handleLogoSelect(input) {
+  if (!input.files || !input.files[0]) return;
+  var file = input.files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('logo-preview-thumb').src = e.target.result;
+    document.getElementById('logo-preview-name').textContent = file.name;
+    document.getElementById('logo-preview-status').textContent = 'Ready to upload';
+    document.getElementById('logo-preview-status').className = 'logo-preview-status';
+    document.getElementById('logo-preview').classList.add('show');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadLogoToCloudinary(file, storeName, orgName) {
+  var progress = document.getElementById('upload-progress');
+  var bar = document.getElementById('upload-progress-bar');
+  var status = document.getElementById('logo-preview-status');
+
+  progress.classList.add('show');
+  status.textContent = 'Uploading…';
+  status.className = 'logo-preview-status uploading';
+  bar.style.width = '20%';
+
+  var publicId = (storeName + ' - ' + orgName).replace(/[^a-zA-Z0-9 -]/g, '').trim();
+
+  var formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', CLOUDINARY_PRESET);
+  formData.append('public_id', publicId);
+  formData.append('folder', 'dpstore-logos');
+
+  try {
+    bar.style.width = '60%';
+    var res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD + '/image/upload', {
+      method: 'POST',
+      body: formData
+    });
+    var data = await res.json();
+    bar.style.width = '100%';
+
+    if (data.secure_url) {
+      cloudinaryLogoUrl = data.secure_url;
+      status.textContent = '✓ Uploaded successfully';
+      status.className = 'logo-preview-status done';
+      return data.secure_url;
+    } else {
+      throw new Error('Upload failed');
+    }
+  } catch(e) {
+    status.textContent = '✗ Upload failed — logo will be requested separately';
+    status.className = 'logo-preview-status error';
+    bar.style.width = '0%';
+    return '';
+  } finally {
+    setTimeout(function() { progress.classList.remove('show'); }, 1000);
+  }
+}
+
+async function submitForm() {
+  document.getElementById('submitting-overlay').classList.add('show');
+
+  // Upload logo to Cloudinary first if provided
+  var logoInput = document.getElementById('store_logo');
+  var logoUrl = '';
+  if (logoInput && logoInput.files && logoInput.files[0]) {
+    var storeName = document.getElementById('store_name').value || 'Store';
+    var orgName = document.getElementById('org_name').value || 'Org';
+    logoUrl = await uploadLogoToCloudinary(logoInput.files[0], storeName, orgName);
+  }
+
+
+  function g(id) { return (document.getElementById(id) || {}).value || ''; }
+  var shipping = document.querySelector('input[name="shipping"]:checked');
+  var logo = document.getElementById('store_logo');
+
+  var payload = {
+    organization:     g('org_name'),
+    contact:          g('contact_name'),
+    email:            g('email'),
+    phone:            g('phone'),
+    storeName:        g('store_name'),
+    logoFileName:     logo && logo.files[0] ? logo.files[0].name : '',
+    logoUrl:          cloudinaryLogoUrl || 'Not uploaded',
+    brandColor:       g('brand_color'),
+    countdown:        document.getElementById('countdown').checked ? 'Yes' : 'No',
+    isFundraiser:     document.getElementById('is_fundraiser').checked ? 'Yes' : 'No',
+    fundraiserTier:   (function() { var t = document.querySelector('input[name="fundraiser_tier"]:checked'); return t ? t.value : ''; })(),
+    deliveryDeadline: g('delivery_date'),
+    shipping:         shipping ? shipping.value : '',
+    shippingLabel:    shipping ? (shipping.value === 'individual' ? 'Ship to each customer individually' : 'Bulk ship for self-distribution') : '',
+    bulkAddress:      g('bulk_address'),
+    notes:            g('notes'),
+    submittedAt:      new Date().toLocaleString(),
+    products:         Object.values(selectedProducts).map(function(item) {
+      return {
+        name:   item.product.fieldData.name,
+        id:     item.product.id,
+        price:  item.product.fieldData['starting-at-price'] || '',
+        sku:    item.product.fieldData['sku'] || '',
+        colors: Array.from(item.colors).map(function(cid) { return allColors[cid] ? allColors[cid].name : cid; })
+      };
+    })
+  };
+
+  try {
+    // Flatten products for Zapier compatibility
+    var zapPayload = Object.assign({}, payload);
+    zapPayload.shipping = payload.shipping || '';
+    delete zapPayload.shippingLabel;
+    delete zapPayload.bulkAddress;
+    zapPayload.products = payload.products.map(function(p) {
+      var sku = p.sku ? ' [SKU: ' + p.sku + ']' : '';
+      return p.name + sku + ' — Colors: ' + (p.colors.length ? p.colors.join(', ') : 'None selected');
+    }).join(' | ');
+
+    var formData = new FormData();
+    Object.keys(zapPayload).forEach(function(key) {
+      formData.append(key, zapPayload[key]);
+    });
+
+    await fetch(ZAPIER_WEBHOOK, {
+      method: 'POST',
+      body: formData
+    });
+  } catch(e) {
+    console.warn('Zapier webhook not configured yet.', e);
+  }
+
+  document.getElementById('submitting-overlay').classList.remove('show');
+  document.getElementById('confirm-email').textContent = payload.email;
+  document.getElementById('progress-wrap').style.display = 'none';
+  STEPS.forEach(function(s) { document.getElementById(s).classList.toggle('active', s === 'step-success'); });
+  currentStep = 4;
+}
+
+function resetForm() {
+  selectedProducts = {};
+  allProducts = [];
+  allColors = {};
+  activeCategory = 'all';
+  document.querySelectorAll('input:not([type=color]):not([type=radio]):not([type=checkbox]), textarea').forEach(function(el) { el.value = ''; });
+  document.querySelectorAll('input[type=radio]').forEach(function(el) { el.checked = false; });
+  document.getElementById('countdown').checked = false;
+  document.getElementById('is_fundraiser').checked = false;
+  cloudinaryLogoUrl = '';
+  document.getElementById('logo-preview').classList.remove('show');
+  document.getElementById('logo-thumb').src = '';
+  document.querySelectorAll('input[name="fundraiser_tier"]').forEach(function(r) { r.checked = false; });
+  document.getElementById('fundraiser_tiers').classList.remove('show');
+  document.getElementById('bulk_address_wrap').classList.remove('show');
+  document.getElementById('progress-wrap').style.display = 'flex';
+  document.getElementById('cat-filter-wrap').style.display = 'none';
+  var s = document.getElementById('product-search'); if(s) s.value = '';
+  cloudinaryLogoUrl = '';
+  var lp = document.getElementById('logo-preview'); if(lp) lp.classList.remove('show');
+  var pb = document.getElementById('upload-progress'); if(pb) pb.classList.remove('show');
+  document.getElementById('products-container').innerHTML = '<div class="products-loading"><div class="loader"></div>Loading your product catalog…</div>';
+  goTo(0);
+}
+
+document.querySelectorAll('input, select, textarea').forEach(function(el) {
+  el.addEventListener('input', function() {
+    el.classList.remove('err');
+    var err = document.getElementById('err_' + el.id);
+    if (err) err.classList.remove('show');
+  });
+});
+
+// Event delegation - handles all interactions
+document.addEventListener('DOMContentLoaded', function() {
+  var form = document.getElementById('progress-wrap') ? document : null;
+  if (!form) return;
+
+  document.addEventListener('click', function(e) {
+    var el = e.target.closest('[data-goto]');
+    if (el) { goTo(parseInt(el.dataset.goto)); return; }
+
+    var action = e.target.closest('[data-action]');
+    if (!action) return;
+    var act = action.dataset.action;
+    if (act === 'submit') submitForm();
+    if (act === 'reset') resetForm();
+  });
+
+  document.addEventListener('change', function(e) {
+    var action = e.target.closest('[data-action]') || (e.target.dataset && e.target.dataset.action ? e.target : null);
+    if (!action) return;
+    var act = action.dataset ? action.dataset.action : null;
+    if (!act) return;
+    if (act === 'shipping') handleShipping(e.target.value);
+    if (act === 'fundraiser') handleFundraiser(e.target.checked);
+    if (act === 'logo') handleLogoSelect(e.target);
+    if (act === 'colorpick') document.getElementById('hex_display').textContent = e.target.value.toUpperCase();
+  });
+
+  document.addEventListener('input', function(e) {
+    if (e.target.dataset && e.target.dataset.action === 'search') searchProducts(e.target.value);
+    if (e.target.dataset && e.target.dataset.action === 'colorpick') document.getElementById('hex_display').textContent = e.target.value.toUpperCase();
+  });
+});
+
+</script>
+</body>
+</html>
