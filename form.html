@@ -549,7 +549,7 @@
       <div class="field">
         <label>Desired Delivery Deadline <span class="req">*</span></label>
         <input type="date" id="delivery_date">
-        <div class="err-msg" id="err_delivery_date">Please select a delivery deadline.</div>
+        <div class="err-msg" id="err_delivery_date">Please select a date at least 7 days from today.</div>
       </div>
 
       <div class="field">
@@ -696,7 +696,7 @@ function validate(step) {
   }
   if (step === 1) {
     check('store_name',    'err_store_name');
-    check('delivery_date', 'err_delivery_date');
+    check('delivery_date', 'err_delivery_date', function(el) { return !el.value || el.value < el.min; });
     if (document.getElementById('is_fundraiser').checked) {
       var tier = document.querySelector('input[name="fundraiser_tier"]:checked');
       var errTier = document.getElementById('err_fundraiser_tier');
@@ -1144,6 +1144,9 @@ document.addEventListener('DOMContentLoaded', function() {
     var dateInput = document.getElementById('delivery_date');
     dateInput.min = dateStr;
     dateInput.value = dateStr;
+    dateInput.addEventListener('change', function() {
+      if (this.value && this.value < this.min) this.value = this.min;
+    });
   })();
 
   document.addEventListener('click', function(e) {
