@@ -34,7 +34,7 @@
 
   .page-wrap { max-width: 780px; margin: 0 auto; padding: 48px 24px 48px; }
 
-  .form-header { margin-bottom: 48px; border-bottom: 1px solid var(--border); padding-bottom: 32px; }
+  .form-header { margin-bottom: 48px; border-bottom: 1px solid var(--border); padding-bottom: 32px; text-align: center; }
 
   .form-header h1 {
     font-family: 'DM Serif Display', serif;
@@ -48,9 +48,7 @@
     text-transform: uppercase; letter-spacing: .18em; margin-bottom: 6px;
   }
 
-  .form-header p { color: var(--muted); margin-top: 14px; max-width: 520px; font-size: 14px; }
-
-  .despro-logo { height: 44px; margin-bottom: 28px; }
+  .form-header p { color: var(--muted); margin-top: 14px; font-size: 14px; }
 
   .accent-line { display: inline-block; width: 32px; height: 3px; background: var(--navy); border-radius: 2px; margin-bottom: 14px; }
 
@@ -400,7 +398,6 @@
 <div class="page-wrap">
 
   <div class="form-header">
-    <img class="despro-logo" src="https://cdn.prod.website-files.com/5b3e944c497bf7f439a5340e/6334ac78b3ac608f823dcdb7_Logo%20Design.png" alt="Despro Graphics">
     <div class="accent-line"></div>
     <h1><span>Fundraiser Store Setup</span>Let's Build<br>Your Store.</h1>
     <p>Fill out the form below and we'll take it from there. Once confirmed, our team will be in touch within 1–2 business days to finalize your store.</p>
@@ -764,14 +761,11 @@ function renderCategoryFilters(allCategories) {
   var catIds = Array.from(catIdSet);
   if (catIds.length < 2) return;
 
-  // Enforce our preferred category order
   var ORDER = ['Tops', 'Polos', 'Hoodies, Sweatshirts & 1/4 Zip', 'Outerwear', 'Bottoms', 'Headwear', 'Accessories'];
 
-  // Build a name->id map for sorting
   var nameToId = {};
   catIds.forEach(function(id) { if (allCategories[id]) nameToId[allCategories[id]] = id; });
 
-  // Sort catIds by our preferred order, append any unknown ones at the end
   var sorted = ORDER.filter(function(name) { return nameToId[name]; }).map(function(name) { return nameToId[name]; });
   catIds.forEach(function(id) { if (sorted.indexOf(id) === -1) sorted.push(id); });
 
@@ -1029,7 +1023,6 @@ async function uploadLogoToCloudinary(file, storeName, orgName) {
 async function submitForm() {
   document.getElementById('submitting-overlay').classList.add('show');
 
-  // Upload logo to Cloudinary first if provided
   var logoInput = document.getElementById('store_logo');
   var logoUrl = '';
   if (logoInput && logoInput.files && logoInput.files[0]) {
@@ -1072,7 +1065,6 @@ async function submitForm() {
   };
 
   try {
-    // Flatten products for Zapier compatibility
     var zapPayload = Object.assign({}, payload);
     zapPayload.shipping = payload.shipping || '';
     delete zapPayload.shippingLabel;
@@ -1132,7 +1124,6 @@ document.querySelectorAll('input, select, textarea').forEach(function(el) {
   });
 });
 
-// Event delegation - handles all interactions
 document.addEventListener('DOMContentLoaded', function() {
   var form = document.getElementById('progress-wrap') ? document : null;
   if (!form) return;
@@ -1182,7 +1173,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-// Auto-resize for iframe - reliable version
 function reportHeight() {
   var h = Math.max(
     document.body.scrollHeight,
@@ -1193,17 +1183,14 @@ function reportHeight() {
   window.parent.postMessage({ height: h }, '*');
 }
 
-// Report on load
 window.addEventListener('load', function() {
   reportHeight();
   setTimeout(reportHeight, 500);
 });
 
-// Report on any DOM changes
 var mo = new MutationObserver(function() { setTimeout(reportHeight, 100); });
 mo.observe(document.body, { childList: true, subtree: true, attributes: true });
 
-// Report on step changes
 var _goTo = goTo;
 goTo = function(n) { _goTo(n); setTimeout(reportHeight, 300); };
 
