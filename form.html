@@ -761,7 +761,7 @@ function selectStoreConfig(type) {
 }
 
 function goTo(n) {
-  if (!validate(currentStep)) return;
+  if (n > currentStep && !validate(currentStep)) return;
   STEPS.forEach(function(s,i) { document.getElementById(s).classList.toggle('active', i === n); });
   PROG.forEach(function(p,i) {
     var el = document.getElementById(p);
