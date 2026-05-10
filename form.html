@@ -386,6 +386,23 @@
   .submitting-overlay.show { display: flex; }
 
   .sel-count { font-size: 12px; color: var(--navy); background: var(--light); border: 1px solid var(--border); padding: 3px 12px; border-radius: 100px; letter-spacing: .04em; }
+
+  /* Store Config Selector */
+  #store-config-select { margin-bottom: 40px; }
+  .store-config-intro { text-align: center; margin-bottom: 28px; }
+  .store-config-intro h2 { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; }
+  .store-config-intro p { font-size: 15px; color: var(--navy-dark); font-weight: 500; }
+  .store-config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 520px) { .store-config-grid { grid-template-columns: 1fr; } }
+  .store-config-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 24px; cursor: pointer; transition: border-color .2s, box-shadow .2s; display: flex; flex-direction: column; }
+  .store-config-card:hover { border-color: var(--navy-light); box-shadow: 0 2px 12px rgba(43,58,110,.08); }
+  .sc-card-title { font-size: 17px; font-weight: 500; color: var(--navy-dark); margin-bottom: 4px; }
+  .sc-card-tagline { font-size: 12px; color: var(--navy); font-weight: 500; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .sc-card-bullets { list-style: none; margin: 0 0 20px; padding: 0; flex: 1; }
+  .sc-card-bullets li { font-size: 13px; color: var(--muted); padding: 5px 0 5px 18px; position: relative; line-height: 1.5; }
+  .sc-card-bullets li::before { content: '—'; position: absolute; left: 0; color: var(--navy); font-weight: 500; }
+  .sc-select-btn { width: 100%; padding: 10px 20px; background: var(--navy); color: var(--white); border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: background .2s; }
+  .sc-select-btn:hover { background: var(--navy-dark); }
 </style>
 </head>
 <body>
@@ -403,7 +420,38 @@
     <p>Fill out the form below and we'll take it from there. Once confirmed, our team will be in touch within 1–2 business days to finalize your store.</p>
   </div>
 
-  <div class="progress-wrap" id="progress-wrap">
+  <div id="store-config-select">
+    <div class="store-config-intro">
+      <h2>Store Type</h2>
+      <p>What kind of store are you setting up?</p>
+    </div>
+    <div class="store-config-grid">
+      <div class="store-config-card" onclick="selectStoreConfig('team')">
+        <div class="sc-card-title">Team Store</div>
+        <div class="sc-card-tagline">Fundraiser &amp; Event Ready</div>
+        <ul class="sc-card-bullets">
+          <li>Time-limited store window (7, 14, or 21 days)</li>
+          <li>Optional fundraiser split — earn a % of each sale</li>
+          <li>Individual or bulk shipping options</li>
+          <li>Best for schools, clubs, and one-time events</li>
+        </ul>
+        <button class="sc-select-btn">Select Team Store</button>
+      </div>
+      <div class="store-config-card" onclick="selectStoreConfig('brand')">
+        <div class="sc-card-title">Brand Store</div>
+        <div class="sc-card-tagline">Always-On &amp; Evergreen</div>
+        <ul class="sc-card-bullets">
+          <li>Permanent storefront — no expiration date</li>
+          <li>Ships directly to each customer individually</li>
+          <li>Ideal for ongoing brand merchandise</li>
+          <li>Best for businesses, teams, and organizations</li>
+        </ul>
+        <button class="sc-select-btn">Select Brand Store</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
     <div class="prog-step active" id="ps0"><div class="prog-dot">1</div><span class="prog-label">Organization</span></div>
     <div class="prog-step" id="ps1"><div class="prog-dot">2</div><span class="prog-label">Store Details</span></div>
     <div class="prog-step" id="ps2"><div class="prog-dot">3</div><span class="prog-label">Products</span></div>
@@ -411,7 +459,7 @@
   </div>
 
   <!-- STEP 1 -->
-  <div class="step active" id="step0">
+  <div class="step" id="step0">
     <p class="section-title">Organization Info</p>
     <p class="section-sub">Tell us about your organization and who we'll be working with.</p>
 
@@ -464,6 +512,7 @@
         <div class="err-msg" id="err_store_name">Please enter a store name.</div>
       </div>
 
+      <div id="fundraiser_wrap">
       <div class="field">
         <div class="toggle-row">
           <div>
@@ -513,6 +562,7 @@
         </div>
         <div class="err-msg" id="err_fundraiser_tier">Please select a fundraiser tier.</div>
       </div>
+      </div>
 
       <div class="row-2">
         <div class="field">
@@ -542,14 +592,33 @@
     <div class="field-group">
       <div class="field-group-title">Fulfillment</div>
 
-      <div class="field">
+      <div class="field" id="store_duration_wrap">
+        <label>Store Duration <span class="req">*</span></label>
+        <div class="radio-pills">
+          <div class="radio-pill">
+            <input type="radio" id="dur_7" name="store_duration" value="7 days">
+            <label for="dur_7">7 Days</label>
+          </div>
+          <div class="radio-pill">
+            <input type="radio" id="dur_14" name="store_duration" value="14 days">
+            <label for="dur_14">14 Days</label>
+          </div>
+          <div class="radio-pill">
+            <input type="radio" id="dur_21" name="store_duration" value="21 days">
+            <label for="dur_21">21 Days</label>
+          </div>
+        </div>
+        <div class="err-msg" id="err_store_duration">Please select a store duration.</div>
+      </div>
+
+      <div class="field" id="delivery_date_wrap">
         <label>Desired Delivery Deadline <span class="req">*</span></label>
         <input type="date" id="delivery_date">
         <div class="err-msg" id="err_delivery_date">Please select a date at least 7 days from today.</div>
         <p style="margin:6px 0 0;font-size:13px;color:#666;">All stores require a minimum 7-day lead time. <a href="mailto:sales@godespro.com" target="_top" style="color:inherit;">Contact us</a> for rush orders.</p>
       </div>
 
-      <div class="field">
+      <div class="field" id="shipping_wrap">
         <label>Shipping Preference <span class="req">*</span></label>
         <div class="radio-pills">
           <div class="radio-pill">
@@ -655,9 +724,41 @@ let allProducts = [];
 let allColors = {};
 let selectedProducts = {};
 let activeCategory = 'all';
+var storeConfig = '';
+var storeDuration = '';
 
 const STEPS = ['step0','step1','step2','step3','step-success'];
 const PROG  = ['ps0','ps1','ps2','ps3'];
+
+function selectStoreConfig(type) {
+  storeConfig = type;
+  document.getElementById('store-config-select').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'flex';
+  var isBrand = type === 'brand';
+  var durWrap = document.getElementById('store_duration_wrap');
+  var fundraiserWrap = document.getElementById('fundraiser_wrap');
+  var deliveryWrap = document.getElementById('delivery_date_wrap');
+  var shippingWrap = document.getElementById('shipping_wrap');
+  if (durWrap) durWrap.style.display = isBrand ? 'none' : '';
+  if (fundraiserWrap) fundraiserWrap.style.display = isBrand ? 'none' : '';
+  if (deliveryWrap) deliveryWrap.style.display = isBrand ? 'none' : '';
+  if (shippingWrap) shippingWrap.style.display = isBrand ? 'none' : '';
+  if (isBrand) {
+    var indiv = document.getElementById('ship_individual');
+    if (indiv) { indiv.checked = true; handleShipping('individual'); }
+  }
+  STEPS.forEach(function(s) { document.getElementById(s).classList.remove('active'); });
+  document.getElementById('step0').classList.add('active');
+  PROG.forEach(function(p, i) {
+    var el = document.getElementById(p);
+    if (!el) return;
+    el.classList.remove('active', 'done');
+    if (i === 0) el.classList.add('active');
+  });
+  currentStep = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(reportHeight, 300);
+}
 
 function goTo(n) {
   if (!validate(currentStep)) return;
@@ -692,19 +793,25 @@ function validate(step) {
     check('email',        'err_email', function(el) { return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value); });
   }
   if (step === 1) {
-    check('store_name',    'err_store_name');
-    check('delivery_date', 'err_delivery_date', function(el) { return !el.value || el.value < el.min; });
-    if (document.getElementById('is_fundraiser').checked) {
-      var tier = document.querySelector('input[name="fundraiser_tier"]:checked');
-      var errTier = document.getElementById('err_fundraiser_tier');
-      if (!tier) { errTier.classList.add('show'); ok = false; }
-      else errTier.classList.remove('show');
+    check('store_name', 'err_store_name');
+    if (storeConfig === 'team') {
+      var dur = document.querySelector('input[name="store_duration"]:checked');
+      var errDur = document.getElementById('err_store_duration');
+      if (!dur) { errDur.classList.add('show'); ok = false; }
+      else { errDur.classList.remove('show'); storeDuration = dur.value; }
+      check('delivery_date', 'err_delivery_date', function(el) { return !el.value || el.value < el.min; });
+      if (document.getElementById('is_fundraiser').checked) {
+        var tier = document.querySelector('input[name="fundraiser_tier"]:checked');
+        var errTier = document.getElementById('err_fundraiser_tier');
+        if (!tier) { errTier.classList.add('show'); ok = false; }
+        else errTier.classList.remove('show');
+      }
+      var shipping = document.querySelector('input[name="shipping"]:checked');
+      var errShip = document.getElementById('err_shipping');
+      if (!shipping) { errShip.classList.add('show'); ok = false; }
+      else errShip.classList.remove('show');
+      if (shipping && shipping.value === 'bulk') check('bulk_address', 'err_bulk_address');
     }
-    var shipping = document.querySelector('input[name="shipping"]:checked');
-    var errShip  = document.getElementById('err_shipping');
-    if (!shipping) { errShip.classList.add('show'); ok = false; }
-    else errShip.classList.remove('show');
-    if (shipping && shipping.value === 'bulk') check('bulk_address', 'err_bulk_address');
   }
   return ok;
 }
@@ -948,11 +1055,13 @@ function buildSummary() {
       '<div class="summary-row"><span class="s-label">Phone</span><span class="s-val">' + g('phone') + '</span></div>' +
     '</div></div>' +
     '<div class="summary-card"><div class="summary-card-head">Store Details</div><div class="summary-card-body">' +
+      '<div class="summary-row"><span class="s-label">Store Type</span><span class="s-val">' + (storeConfig === 'team' ? 'Team Store' : 'Brand Store') + '</span></div>' +
       '<div class="summary-row"><span class="s-label">Store Name</span><span class="s-val">' + g('store_name') + '</span></div>' +
       '<div class="summary-row"><span class="s-label">Logo</span><span class="s-val">' + logoName + '</span></div>' +
       '<div class="summary-row"><span class="s-label">Brand Color</span><span class="s-val"><span class="color-dot" style="background:' + g('brand_color') + '"></span>' + g('brand_color').toUpperCase() + '</span></div>' +
-      '<div class="summary-row"><span class="s-label">Delivery Deadline</span><span class="s-val">' + g('delivery_date') + '</span></div>' +
-      '<div class="summary-row"><span class="s-label">Shipping</span><span class="s-val">' + (shipping ? (shipping.value === 'individual' ? 'Ship to each customer' : 'Bulk ship for distribution') : '—') + '</span></div>' +
+      (storeConfig === 'team' ? '<div class="summary-row"><span class="s-label">Store Duration</span><span class="s-val">' + storeDuration + '</span></div>' : '') +
+      (storeConfig === 'team' ? '<div class="summary-row"><span class="s-label">Delivery Deadline</span><span class="s-val">' + g('delivery_date') + '</span></div>' : '') +
+      '<div class="summary-row"><span class="s-label">Shipping</span><span class="s-val">' + (shipping ? (shipping.value === 'individual' ? 'Ship to each customer' : 'Bulk ship for distribution') : 'Ship to each customer') + '</span></div>' +
       (shipping && shipping.value === 'bulk' ? '<div class="summary-row"><span class="s-label">Bulk Address</span><span class="s-val">' + g('bulk_address') + '</span></div>' : '') +
       (g('notes') !== '—' ? '<div class="summary-row"><span class="s-label">Notes</span><span class="s-val">' + g('notes') + '</span></div>' : '') +
     '</div></div>' +
@@ -1037,6 +1146,8 @@ async function submitForm() {
   var logo = document.getElementById('store_logo');
 
   var payload = {
+    storeType:        storeConfig === 'team' ? 'Team Store' : 'Brand Store',
+    storeDuration:    storeConfig === 'team' ? storeDuration : 'N/A',
     organization:     g('org_name'),
     contact:          g('contact_name'),
     email:            g('email'),
@@ -1045,11 +1156,11 @@ async function submitForm() {
     logoFileName:     logo && logo.files[0] ? logo.files[0].name : '',
     logoUrl:          cloudinaryLogoUrl || 'Not uploaded',
     brandColor:       g('brand_color'),
-    isFundraiser:     document.getElementById('is_fundraiser').checked ? 'Yes' : 'No',
-    fundraiserTier:   (function() { var t = document.querySelector('input[name="fundraiser_tier"]:checked'); return t ? t.value : ''; })(),
-    deliveryDeadline: g('delivery_date'),
-    shipping:         shipping ? shipping.value : '',
-    shippingLabel:    shipping ? (shipping.value === 'individual' ? 'Ship to each customer individually' : 'Bulk ship for self-distribution') : '',
+    isFundraiser:     storeConfig === 'team' && document.getElementById('is_fundraiser').checked ? 'Yes' : 'No',
+    fundraiserTier:   storeConfig === 'team' ? (function() { var t = document.querySelector('input[name="fundraiser_tier"]:checked'); return t ? t.value : ''; })() : '',
+    deliveryDeadline: storeConfig === 'team' ? g('delivery_date') : 'N/A',
+    shipping:         shipping ? shipping.value : 'individual',
+    shippingLabel:    shipping ? (shipping.value === 'individual' ? 'Ship to each customer individually' : 'Bulk ship for self-distribution') : 'Ship to each customer individually',
     bulkAddress:      g('bulk_address'),
     notes:            g('notes'),
     submittedAt:      new Date().toLocaleString(),
@@ -1099,6 +1210,7 @@ function resetForm() {
   allProducts = [];
   allColors = {};
   activeCategory = 'all';
+  storeConfig = ''; storeDuration = '';
   document.querySelectorAll('input:not([type=color]):not([type=radio]):not([type=checkbox]), textarea').forEach(function(el) { el.value = ''; });
   document.querySelectorAll('input[type=radio]').forEach(function(el) { el.checked = false; });
   document.getElementById('is_fundraiser').checked = false;
@@ -1109,11 +1221,18 @@ function resetForm() {
   document.querySelectorAll('input[name="fundraiser_tier"]').forEach(function(r) { r.checked = false; });
   document.getElementById('fundraiser_tiers').classList.remove('show');
   document.getElementById('bulk_address_wrap').classList.remove('show');
-  document.getElementById('progress-wrap').style.display = 'flex';
+  ['store_duration_wrap','fundraiser_wrap','delivery_date_wrap','shipping_wrap'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.style.display = '';
+  });
+  document.getElementById('store-config-select').style.display = '';
+  document.getElementById('progress-wrap').style.display = 'none';
   document.getElementById('cat-filter-wrap').style.display = 'none';
   var s = document.getElementById('product-search'); if(s) s.value = '';
   document.getElementById('products-container').innerHTML = '<div class="products-loading"><div class="loader"></div>Loading your product catalog…</div>';
-  goTo(0);
+  STEPS.forEach(function(s) { document.getElementById(s).classList.remove('active'); });
+  currentStep = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(reportHeight, 300);
 }
 
 document.querySelectorAll('input, select, textarea').forEach(function(el) {
