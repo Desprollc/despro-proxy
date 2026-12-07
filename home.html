@@ -56,7 +56,8 @@ h2{font-size:clamp(34px,5vw,56px)}
 .reel{position:relative;height:100svh;min-height:600px;max-height:1000px;color:#fff;overflow:hidden;background:var(--char)}
 .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;padding:96px max(5vw,16px) 120px;background:var(--c)}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:96px max(5vw,16px) 132px;background:var(--c)}
+.slide::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(16,20,36,.78) 0%,rgba(16,20,36,.35) 55%,rgba(16,20,36,.1) 100%),linear-gradient(0deg,rgba(16,20,36,.75) 0%,transparent 45%);pointer-events:none}
 .slide.light{color:var(--char)}
 .slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .ghostword{position:absolute;left:0;top:50%;transform:translateY(-55%);white-space:nowrap;font-weight:800;font-size:clamp(140px,26vw,380px);line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.12);pointer-events:none;animation:drift 40s linear infinite}
@@ -72,15 +73,15 @@ h2{font-size:clamp(34px,5vw,56px)}
 .copy>*{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.7,.2,1)}
 .slide.on .copy>*{opacity:1;transform:none}
 .slide.on .copy>:nth-child(2){transition-delay:.08s}.slide.on .copy>:nth-child(3){transition-delay:.16s}.slide.on .copy>:nth-child(4){transition-delay:.24s}
-.stage{position:relative;z-index:1;height:min(70vh,640px)}
-.stage img{position:absolute;filter:drop-shadow(0 40px 40px rgba(0,0,0,.35));transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .8s;opacity:0}
-.stage .a{width:min(78%,560px);right:2%;top:6%;transform:translateX(30%) rotate(6deg)}
-.stage .b{width:min(50%,360px);left:0;bottom:0;transform:translateX(50%) rotate(-10deg)}
-.slide.on .stage img{opacity:1}
-.slide.on .stage .a{transform:none;animation:float 6s ease-in-out 1.1s infinite}
-.slide.on .stage .b{transform:rotate(-6deg);transition-delay:.15s;animation:float2 7s ease-in-out 1.3s infinite}
-@keyframes float{50%{translate:0 -14px}}
-@keyframes float2{50%{translate:0 12px}}
+.photo{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 80% 20%,color-mix(in srgb,var(--c) 70%,#fff),var(--c))}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,center)}
+.photo.empty img{display:none}
+.slide .photo.empty::before{top:auto;bottom:96px}
+.cat .photo.empty::before,.tile .photo.empty::before{left:16px;right:auto}
+.photo.empty::before{content:"Stock photo: " attr(data-ph);position:absolute;right:16px;top:16px;z-index:2;font-size:13px;color:#fff;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
+.slide .photo img{transform:scale(1.14);transition:transform 9s cubic-bezier(.2,.6,.3,1)}
+.slide.on .photo img{transform:scale(1)}
+.ghostword{z-index:1}
 .ctrl{position:absolute;z-index:5;left:max(5vw,16px);right:max(5vw,16px);bottom:34px;display:flex;align-items:center;gap:16px;color:#fff;transition:color .4s}
 .reel.lightnow .ctrl{color:var(--char)}
 .bars{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -90,9 +91,8 @@ h2{font-size:clamp(34px,5vw,56px)}
 .ctrl .ic{width:46px;height:46px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer;font-size:16px;flex:none;opacity:.8}
 .ctrl .ic:hover{opacity:1}
 @media(max-width:760px){
-  .slide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:end;padding:84px max(5vw,16px) 104px;gap:4px}
-  .stage{order:-1;height:100%;min-height:200px}
-  .stage .a{width:62%;right:6%;top:4%}.stage .b{width:40%;left:6%}
+  .slide{padding:84px max(5vw,16px) 104px}
+  .slide::after{background:linear-gradient(0deg,rgba(16,20,36,.88) 0%,rgba(16,20,36,.45) 55%,rgba(16,20,36,.25) 100%)}
   .copy h1,.copy h2{font-size:clamp(40px,11vw,60px)}.copy p{margin:12px 0 18px;font-size:16px}
   .bars span{display:none}.ctrl .prev,.ctrl .next{display:none}}
 
@@ -106,15 +106,15 @@ h2{font-size:clamp(34px,5vw,56px)}
 .lede{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:40px}
 .lede p{max-width:440px;color:var(--mut);margin:0}
 .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.cat{position:relative;border-radius:24px;background:var(--card);aspect-ratio:1/1.05;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;padding:22px 24px;isolation:isolate}
-.cat::before{content:"";position:absolute;inset:auto -20% -40% -20%;height:70%;background:radial-gradient(closest-side,var(--tint),transparent);z-index:-2;opacity:.35;transition:opacity .4s,transform .6s}
-.cat:hover::before{opacity:.7;transform:scale(1.1)}
-.cat h3{font-size:28px}
-.cat div span{color:var(--mut);font-size:15px}
-.cat img{position:absolute;z-index:-1;width:60%;max-height:68%;object-fit:contain;left:50%;bottom:6%;translate:-50% 0;transition:transform .6s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 22px 22px rgba(0,0,0,.18))}
-.cat:hover img{transform:translateY(-12px) rotate(-4deg) scale(1.05)}
-.cat .go{position:absolute;right:20px;top:20px;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;transition:transform .3s,background .3s}
-.cat:hover .go{transform:rotate(-45deg);background:var(--red)}
+.cat{position:relative;border-radius:24px;aspect-ratio:1/1.1;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 24px;isolation:isolate;color:#fff;background:var(--tint)}
+.cat .photo{z-index:-2;background:radial-gradient(120% 90% at 70% 20%,color-mix(in srgb,var(--tint) 65%,#fff),var(--tint))}
+.cat .photo img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.cat:hover .photo img{transform:scale(1.07)}
+.cat::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(16,20,36,.8),rgba(16,20,36,0) 55%)}
+.cat h3{font-size:30px}
+.cat .ct span{opacity:.85;font-size:15px}
+.cat .go{position:absolute;right:20px;top:20px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;transition:transform .3s,background .3s,color .3s}
+.cat:hover .go{transform:rotate(-45deg);background:var(--red);color:#fff}
 @media(max-width:900px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cats{grid-template-columns:minmax(0,1fr)}.cat{aspect-ratio:1/.9}}
 
@@ -122,14 +122,12 @@ h2{font-size:clamp(34px,5vw,56px)}
 .work{background:var(--navy-d);color:#fff}
 .work .lede p{color:#b7bfd8}
 .rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:#3a4f8a transparent}
-.tile{flex:0 0 clamp(270px,31vw,390px);scroll-snap-align:start;border-radius:24px;overflow:hidden;background:#22356b}
-.pic{position:relative;aspect-ratio:4/4.4;display:grid;place-items:center;background:var(--b,#2d4280)}
-.pic img{position:absolute;width:74%;max-height:84%;object-fit:contain;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 24px 22px rgba(0,0,0,.35))}
-.pic img+img{opacity:0;transform:rotateY(90deg)}
-.tile:hover .pic img:first-child,.tile:focus .pic img:first-child{opacity:0}
-.tile:hover .pic img+img,.tile:focus .pic img+img{opacity:1;transform:none}
-.pic small{position:absolute;left:14px;top:14px;font-size:13px;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
-.tile .t{padding:16px 20px 20px}.tile b{display:block;font-size:19px;font-weight:600}.tile .t span{color:#b7bfd8;font-size:15px}
+.tile{flex:0 0 clamp(270px,31vw,390px);scroll-snap-align:start;border-radius:24px;overflow:hidden;background:#22356b;position:relative}
+.tile .photo{position:relative;aspect-ratio:4/4.6;--c:#2d4280}
+.tile .photo img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.tile:hover .photo img{transform:scale(1.06)}
+.tile .t{
+padding:16px 20px 20px}.tile b{display:block;font-size:19px;font-weight:600}.tile .t span{color:#b7bfd8;font-size:15px}
 .arrows{display:flex;gap:10px}
 .arrows button{width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:none;color:#fff;font-size:18px;cursor:pointer}
 .arrows button:hover{background:#fff;color:var(--navy)}
@@ -170,7 +168,7 @@ h2{font-size:clamp(34px,5vw,56px)}
 .screen header small{font-size:12px;opacity:.75}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;animation:feed 14s ease-in-out infinite}
 .prod{background:var(--mist);border-radius:14px;padding:8px}
-.prod img{aspect-ratio:1;object-fit:contain;width:100%}
+.prod svg{display:block;width:100%;aspect-ratio:1}
 .prod b{display:block;font-size:12px;font-weight:600;margin-top:4px}.prod span{font-size:11px;color:#6b6f7b}
 @keyframes feed{0%,20%{transform:none}45%,65%{transform:translateY(-190px)}90%,100%{transform:none}}
 @media(max-width:860px){.store{grid-template-columns:minmax(0,1fr)}}
@@ -202,7 +200,7 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
   <a class="brand" href="https://www.godespro.com/" aria-label="Despro home"><img class="lt" src="home-assets/logo-white.png" alt="despro" width="88" height="30"><img class="dk" src="home-assets/logo.png" alt="despro" width="88" height="30"></a>
   <ul class="links" id="links">
     <li><a href="#shop">Shop</a></li>
-    <li><a href="#work">Our work</a></li>
+    <li><a href="#work">Who we serve</a></li>
     <li><a href="#stores">Team stores</a></li>
     <li><a href="#how">How it works</a></li>
     <li><a href="https://www.godespro.com/about">About</a></li>
@@ -217,17 +215,18 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
   <div class="track" id="track">
 
     <section class="slide" style="--c:#262427" data-video="" aria-label="Tees">
+      <div class="photo" data-ph="hero-tees.jpg"><img src="home-assets/photos/hero-tees.jpg" alt=""></div>
       <div class="ghostword" aria-hidden="true">tees tees tees tees tees tees </div>
       <div class="copy">
         <span class="kicker">Custom tees</span>
         <h1>made for<br>your crew.</h1>
         <p>Run clubs, teams, businesses and brands. Tees designed with you and made right here in Suffolk County.</p>
-        <div class="row"><a class="btn pri" href="https://www.godespro.com/startaproject">Start your order →</a><a class="btn ghost" href="#work">See our work</a></div>
+        <div class="row"><a class="btn pri" href="https://www.godespro.com/startaproject">Start your order →</a><a class="btn ghost" href="#shop">Browse apparel</a></div>
       </div>
-      <div class="stage" aria-hidden="true"><img class="b" src="home-assets/tee-runclub-front.webp" alt=""><img class="a" src="home-assets/tee-runclub-back.webp" alt=""></div>
     </section>
 
     <section class="slide" style="--c:#233c78" data-video="" aria-label="Hoodies">
+      <div class="photo" data-ph="hero-hoodies.jpg"><img src="home-assets/photos/hero-hoodies.jpg" alt=""></div>
       <div class="ghostword" aria-hidden="true">hoodies hoodies hoodies hoodies </div>
       <div class="copy">
         <span class="kicker">Hoodies &amp; fleece</span>
@@ -235,10 +234,10 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
         <p>Hoodies and joggers with your logo, built for the sideline and every day after.</p>
         <div class="row"><a class="btn pri" href="#shop">Shop fleece →</a><a class="btn ghost" href="https://www.godespro.com/startaproject">Get a quote</a></div>
       </div>
-      <div class="stage" aria-hidden="true"><img class="b" src="home-assets/hoodie-navy.webp" alt=""><img class="a" src="home-assets/hoodie-grey.webp" alt=""></div>
     </section>
 
-    <section class="slide light" style="--c:#f2f4f9" data-video="" aria-label="Polos">
+    <section class="slide" style="--c:#414042" data-video="" aria-label="Polos">
+      <div class="photo" data-ph="hero-polos.jpg"><img src="home-assets/photos/hero-polos.jpg" alt=""></div>
       <div class="ghostword" aria-hidden="true">polos polos polos polos polos </div>
       <div class="copy">
         <span class="kicker">Polos &amp; uniforms</span>
@@ -246,10 +245,10 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
         <p>Logo polos and staff uniforms for clubs, crews and companies, in the brands your team already trusts.</p>
         <div class="row"><a class="btn pri" href="https://www.godespro.com/startaproject">Outfit your team →</a></div>
       </div>
-      <div class="stage" aria-hidden="true"><img class="b" src="home-assets/polo-navy-2.webp" alt=""><img class="a" src="home-assets/polo-navy.webp" alt=""></div>
     </section>
 
     <section class="slide" style="--c:#871719" data-video="" aria-label="Team stores">
+      <div class="photo" data-ph="hero-teams.jpg"><img src="home-assets/photos/hero-teams.jpg" alt=""></div>
       <div class="ghostword" aria-hidden="true">team store team store team store </div>
       <div class="copy">
         <span class="kicker">DPStore</span>
@@ -257,7 +256,6 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
         <p>We build an online store for your team or school. Families order, we make and deliver, and your fundraiser can earn from every sale.</p>
         <div class="row"><a class="btn pri" href="https://www.godespro.com/dpstoresetup">Launch a store →</a><a class="btn ghost" href="#stores">How it works</a></div>
       </div>
-      <div class="stage" aria-hidden="true"><img class="b" src="home-assets/perf-red-ls.webp" alt=""><img class="a" src="home-assets/perf-red.webp" alt=""></div>
     </section>
   </div>
   <div class="ctrl">
@@ -276,8 +274,8 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
 </div></section>
 
 <section class="band work" id="work"><div class="wrap">
-  <div class="lede rv"><h2>fresh off the press.</h2><div class="arrows"><button id="wl" aria-label="Scroll work left">←</button><button id="wr" aria-label="Scroll work right">→</button></div></div>
-  <div class="rail" id="rail" aria-label="Recent client work"></div>
+  <div class="lede rv"><h2>made for every crew.</h2><div class="arrows"><button id="wl" aria-label="Scroll work left">←</button><button id="wr" aria-label="Scroll work right">→</button></div></div>
+  <div class="rail" id="rail" aria-label="Who we make apparel for"></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -326,33 +324,40 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
 <script>
 {
 const A='home-assets/';
+const P=A+'photos/';
+const ph=(f,pos)=>`<div class="photo" data-ph="${f}"><img src="${P}${f}" alt="" loading="lazy"${pos?` style="--pos:${pos}"`:''}></div>`;
 const CATS=[
-  ['Tees','Everyday cotton and premium blends','tee-runclub-front','#233c78'],
-  ['Hoodies','Pullovers and fleece','hoodie-grey','#871719'],
-  ['Polos','Logo polos for staff and clubs','polo-navy','#233c78'],
-  ['Performance','Moisture-wicking for game day','perf-red','#871719'],
-  ['Joggers','Matching sets and warm-ups','jogger-grey','#233c78'],
-  ['Kids','Toddler and youth sizes','tee-strolls','#871719']];
-document.getElementById('cats').innerHTML=CATS.map(([n,d,img,t])=>`<a class="cat rv" style="--tint:${t}" href="https://www.godespro.com/product-catalog"><div><h3>${n}</h3><span>${d}</span></div><span class="go" aria-hidden="true">→</span><img src="${A}${img}.webp" alt="" loading="lazy"></a>`).join('');
+  ['Tees','Everyday cotton and premium blends','cat-tees.jpg','#233c78'],
+  ['Hoodies','Pullovers and fleece','cat-hoodies.jpg','#871719'],
+  ['Polos','Logo polos for staff and clubs','cat-polos.jpg','#414042'],
+  ['Performance','Moisture-wicking for game day','cat-performance.jpg','#871719'],
+  ['Joggers','Matching sets and warm-ups','cat-joggers.jpg','#233c78'],
+  ['Kids','Toddler and youth sizes','cat-kids.jpg','#262427']];
+document.getElementById('cats').innerHTML=CATS.map(([n,d,f,t])=>`<a class="cat rv" style="--tint:${t}" href="https://www.godespro.com/product-catalog">${ph(f)}<div class="ct"><h3>${n}</h3><span>${d}</span></div><span class="go" aria-hidden="true">→</span></a>`).join('');
 
-const WORK=[
-  ['Laid Back Run Club','Club tee · hover to see the back','tee-runclub-front','tee-runclub-back','#3a3a40'],
-  ['Club collection','Hoodie and polo','hoodie-navy','polo-navy-2','#2d4280'],
-  ['Sunday Strolls','Toddler tee','tee-strolls','','#5b6f9e'],
-  ['Club performance','Short and long sleeve','perf-red','perf-red-ls','#6e1214'],
-  ['Club fleece','Matching hoodie and joggers','hoodie-grey','jogger-grey','#414042']];
-document.getElementById('rail').innerHTML=WORK.map(([t,s,a,b,bg])=>`<article class="tile" tabindex="0"><div class="pic" style="--b:${bg}"><img src="${A}${a}.webp" alt="${t}" loading="lazy">${b?`<img src="${A}${b}.webp" alt="" loading="lazy">`:''}<small>Client work</small></div><div class="t"><b>${t}</b><span>${s}</span></div></article>`).join('');
+const WHO=[
+  ['Teams & leagues','Uniforms, warm-ups and fan gear','who-teams.jpg'],
+  ['Schools','Spirit wear and fundraisers','who-schools.jpg'],
+  ['Businesses','Staff polos and branded merch','who-business.jpg'],
+  ['Run & fitness clubs','Club tees and event shirts','who-clubs.jpg'],
+  ['Events','Races, reunions and charity days','who-events.jpg']];
+document.getElementById('rail').innerHTML=WHO.map(([t,s,f])=>`<article class="tile">${ph(f)}<div class="t"><b>${t}</b><span>${s}</span></div></article>`).join('');
 
 const STEPS=[['Talk','Send your logo, idea or a rough sketch. We help pick the right garments.'],['Proof','We mock it up on the actual product so you see it before it is made.'],['Produce','Made and finished in our shop, checked piece by piece.'],['Deliver','Pick up, bulk delivery, or shipped straight to each person.']];
 document.getElementById('steps').innerHTML=STEPS.map(([h,p])=>`<div class="step rv"><h3>${h}</h3><p>${p}</p></div>`).join('');
 
-const ITEMS=[['Team hoodie','hoodie-grey'],['Practice tee','perf-red'],['Staff polo','polo-navy'],['Joggers','jogger-grey'],['Long sleeve','perf-red-ls'],['Navy hoodie','hoodie-navy'],['Club tee','tee-runclub-front'],['Kids tee','tee-strolls']];
-document.getElementById('feed').innerHTML=ITEMS.map(([n,i])=>`<div class="prod"><img src="${A}${i}.webp" alt="" loading="lazy"><b>${n}</b><span>Add to cart</span></div>`).join('');
+const G={tee:'M30 18l-14 7 5 12 7-3v32h28V34l7 3 5-12-14-7c-2 4-6 6-12 6s-10-2-12-6z',hood:'M31 16c0-6 18-6 18 0l14 8-5 14-6-3v31H28V35l-6 3-5-14z',polo:'M30 18l-14 7 5 12 7-3v32h28V34l7 3 5-12-14-7-6 6h-6z'};
+const ITEMS=[['Team hoodie','hood','#233c78'],['Practice tee','tee','#871719'],['Staff polo','polo','#262427'],['Fan tee','tee','#9aa6c4'],['Grey hoodie','hood','#a9a9ae'],['White polo','polo','#e9ecf3'],['Long sleeve','tee','#233c78'],['Kids tee','tee','#871719']];
+document.getElementById('feed').innerHTML=ITEMS.map(([n,g,c])=>`<div class="prod"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="${G[g]}" fill="${c}" stroke="rgba(0,0,0,.08)"/><circle cx="40" cy="38" r="5" fill="#fff" opacity=".7"/></svg><b>${n}</b><span>Add to cart</span></div>`).join('');
 
 const MQ=['Custom tees','Hoodies','Polos','Uniforms','Performance wear','Team stores','Fundraisers','Merch drops'];
 const half=MQ.map(w=>`<span>${w}</span><img src="${A}symbol-white.png" alt="">`).join('');
 document.getElementById('marq').innerHTML=`<div>${half}</div><div>${half}</div>`;
 document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* show a labelled brand-colour placeholder until a photo file exists */
+const fill=()=>document.querySelectorAll('.photo img').forEach(i=>{const f=()=>i.parentElement.classList.add('empty');if(i.complete&&!i.naturalWidth)f();else i.addEventListener('error',f,{once:true})});
+fill();
 
 /* reel */
 const reel=document.getElementById('reel'),track=document.getElementById('track'),slides=[...track.children],bars=document.getElementById('bars'),playBtn=document.getElementById('play');
