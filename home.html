@@ -77,6 +77,7 @@ h2{font-size:clamp(34px,5vw,56px)}
 .photo img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,center)}
 .photo.empty img{display:none}
 .slide .photo.empty::before{top:auto;bottom:96px}
+@media(max-width:760px){.slide .photo.empty::before{top:84px;bottom:auto}}
 .cat .photo.empty::before,.tile .photo.empty::before{left:16px;right:auto}
 .photo.empty::before{content:"Stock photo: " attr(data-ph);position:absolute;right:16px;top:16px;z-index:2;font-size:13px;color:#fff;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px}
 .slide .photo img{transform:scale(1.14);transition:transform 9s cubic-bezier(.2,.6,.3,1)}
@@ -126,6 +127,7 @@ h2{font-size:clamp(34px,5vw,56px)}
 .tile .photo{position:relative;aspect-ratio:4/4.6;--c:#2d4280}
 .tile .photo img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 .tile:hover .photo img{transform:scale(1.06)}
+.tile .t .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;margin-right:10px;vertical-align:2px}
 .tile .t{
 padding:16px 20px 20px}.tile b{display:block;font-size:19px;font-weight:600}.tile .t span{color:#b7bfd8;font-size:15px}
 .arrows{display:flex;gap:10px}
@@ -199,8 +201,8 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
 <nav class="nav" id="nav">
   <a class="brand" href="https://www.godespro.com/" aria-label="Despro home"><img class="lt" src="home-assets/logo-white.png" alt="despro" width="88" height="30"><img class="dk" src="home-assets/logo.png" alt="despro" width="88" height="30"></a>
   <ul class="links" id="links">
-    <li><a href="#shop">Shop</a></li>
-    <li><a href="#work">Who we serve</a></li>
+    <li><a href="#services">What we do</a></li>
+    <li><a href="#work">How stores work</a></li>
     <li><a href="#stores">Team stores</a></li>
     <li><a href="#how">How it works</a></li>
     <li><a href="https://www.godespro.com/about">About</a></li>
@@ -214,47 +216,44 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
 <header class="reel" id="reel" aria-roledescription="carousel" aria-label="Despro apparel">
   <div class="track" id="track">
 
-    <section class="slide" style="--c:#262427" data-video="" aria-label="Tees">
-      <div class="photo" data-ph="hero-tees.jpg"><img src="home-assets/photos/hero-tees.jpg" alt=""></div>
-      <div class="ghostword" aria-hidden="true">tees tees tees tees tees tees </div>
+    <section class="slide" style="--c:#262427" data-video="" aria-label="Printing">
+      <div class="photo" data-ph="hero-printing.jpg"><img src="home-assets/photos/hero-printing.jpg" alt=""></div>
+      <div class="ghostword" aria-hidden="true">printed printed printed </div>
       <div class="copy">
-        <span class="kicker">Custom tees</span>
-        <h1>made for<br>your crew.</h1>
-        <p>Run clubs, teams, businesses and brands. Tees designed with you and made right here in Suffolk County.</p>
-        <div class="row"><a class="btn pri" href="https://www.godespro.com/startaproject">Start your order →</a><a class="btn ghost" href="#shop">Browse apparel</a></div>
+        <span class="kicker">Custom apparel printing</span>
+        <h1>printed right<br>here. by us.</h1>
+        <p>Tees, hoodies and team gear printed in our Suffolk County shop. No job is too big, too small, or too wild.</p>
+        <div class="row"><a class="btn pri" href="https://www.godespro.com/startaproject">Start your order →</a><a class="btn ghost" href="#services">What we do</a></div>
       </div>
     </section>
-
-    <section class="slide" style="--c:#233c78" data-video="" aria-label="Hoodies">
-      <div class="photo" data-ph="hero-hoodies.jpg"><img src="home-assets/photos/hero-hoodies.jpg" alt=""></div>
-      <div class="ghostword" aria-hidden="true">hoodies hoodies hoodies hoodies </div>
-      <div class="copy">
-        <span class="kicker">Hoodies &amp; fleece</span>
-        <h2>warm up<br>in your colors.</h2>
-        <p>Hoodies and joggers with your logo, built for the sideline and every day after.</p>
-        <div class="row"><a class="btn pri" href="#shop">Shop fleece →</a><a class="btn ghost" href="https://www.godespro.com/startaproject">Get a quote</a></div>
-      </div>
-    </section>
-
-    <section class="slide" style="--c:#414042" data-video="" aria-label="Polos">
-      <div class="photo" data-ph="hero-polos.jpg"><img src="home-assets/photos/hero-polos.jpg" alt=""></div>
-      <div class="ghostword" aria-hidden="true">polos polos polos polos polos </div>
-      <div class="copy">
-        <span class="kicker">Polos &amp; uniforms</span>
-        <h2>look sharp<br>on the clock.</h2>
-        <p>Logo polos and staff uniforms for clubs, crews and companies, in the brands your team already trusts.</p>
-        <div class="row"><a class="btn pri" href="https://www.godespro.com/startaproject">Outfit your team →</a></div>
-      </div>
-    </section>
-
     <section class="slide" style="--c:#871719" data-video="" aria-label="Team stores">
-      <div class="photo" data-ph="hero-teams.jpg"><img src="home-assets/photos/hero-teams.jpg" alt=""></div>
-      <div class="ghostword" aria-hidden="true">team store team store team store </div>
+      <div class="photo" data-ph="hero-teamstore.jpg"><img src="home-assets/photos/hero-teamstore.jpg" alt=""></div>
+      <div class="ghostword" aria-hidden="true">team store team store </div>
       <div class="copy">
-        <span class="kicker">DPStore</span>
-        <h2>your own store.<br>zero inventory.</h2>
-        <p>We build an online store for your team or school. Families order, we make and deliver, and your fundraiser can earn from every sale.</p>
-        <div class="row"><a class="btn pri" href="https://www.godespro.com/dpstoresetup">Launch a store →</a><a class="btn ghost" href="#stores">How it works</a></div>
+        <span class="kicker">DPStore · Team Store</span>
+        <h2>your team store.<br>zero inventory.</h2>
+        <p>Open for 7, 14 or 21 days. Families order online, we print in bulk and deliver, and your fundraiser can earn from every sale.</p>
+        <div class="row"><a class="btn pri" href="https://www.godespro.com/dpstoresetup">Launch a team store →</a><a class="btn ghost" href="#stores">How it works</a></div>
+      </div>
+    </section>
+    <section class="slide" style="--c:#233c78" data-video="" aria-label="Brand stores">
+      <div class="photo" data-ph="hero-brandstore.jpg"><img src="home-assets/photos/hero-brandstore.jpg" alt=""></div>
+      <div class="ghostword" aria-hidden="true">brand store brand store </div>
+      <div class="copy">
+        <span class="kicker">DPStore · Brand Store</span>
+        <h2>your brand.<br>always open.</h2>
+        <p>A year-round online store for your business or organization. Every order is made on demand and shipped straight to the customer.</p>
+        <div class="row"><a class="btn pri" href="https://www.godespro.com/dpstoresetup">Open a brand store →</a><a class="btn ghost" href="#stores">Compare stores</a></div>
+      </div>
+    </section>
+    <section class="slide" style="--c:#414042" data-video="" aria-label="Delivery">
+      <div class="photo" data-ph="hero-delivery.jpg"><img src="home-assets/photos/hero-delivery.jpg" alt=""></div>
+      <div class="ghostword" aria-hidden="true">delivered delivered </div>
+      <div class="copy">
+        <span class="kicker">Finished &amp; delivered</span>
+        <h2>checked, packed,<br>in your hands.</h2>
+        <p>Every order is checked piece by piece, then bagged by name, delivered in bulk, or shipped to each person.</p>
+        <div class="row"><a class="btn pri" href="https://www.godespro.com/startaproject">Get a quote →</a></div>
       </div>
     </section>
   </div>
@@ -268,14 +267,14 @@ footer{background:var(--char);color:#b3b1b6;font-size:15px}
 
 <div class="marq" aria-hidden="true" id="marq"></div>
 
-<section class="band" id="shop"><div class="wrap">
-  <div class="lede rv"><h2>pick your piece.<br>we'll make it yours.</h2><p>No job is too big, too small, or too wild. Start with a garment and we'll handle design, decoration and delivery.</p></div>
+<section class="band" id="services"><div class="wrap">
+  <div class="lede rv"><h2>print it. stitch it.<br>sell it.</h2><p>From one-off crew shirts to a store that runs all season, we handle design, decoration and delivery.</p></div>
   <div class="cats" id="cats"></div>
 </div></section>
 
 <section class="band work" id="work"><div class="wrap">
-  <div class="lede rv"><h2>made for every crew.</h2><div class="arrows"><button id="wl" aria-label="Scroll work left">←</button><button id="wr" aria-label="Scroll work right">→</button></div></div>
-  <div class="rail" id="rail" aria-label="Who we make apparel for"></div>
+  <div class="lede rv"><h2>how your store works.</h2><div class="arrows"><button id="wl" aria-label="Scroll work left">←</button><button id="wr" aria-label="Scroll work right">→</button></div></div>
+  <div class="rail" id="rail" aria-label="How a Despro store works"></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -327,21 +326,21 @@ const A='home-assets/';
 const P=A+'photos/';
 const ph=(f,pos)=>`<div class="photo" data-ph="${f}"><img src="${P}${f}" alt="" loading="lazy"${pos?` style="--pos:${pos}"`:''}></div>`;
 const CATS=[
-  ['Tees','Everyday cotton and premium blends','cat-tees.jpg','#233c78'],
-  ['Hoodies','Pullovers and fleece','cat-hoodies.jpg','#871719'],
-  ['Polos','Logo polos for staff and clubs','cat-polos.jpg','#414042'],
-  ['Performance','Moisture-wicking for game day','cat-performance.jpg','#871719'],
-  ['Joggers','Matching sets and warm-ups','cat-joggers.jpg','#233c78'],
-  ['Kids','Toddler and youth sizes','cat-kids.jpg','#262427']];
-document.getElementById('cats').innerHTML=CATS.map(([n,d,f,t])=>`<a class="cat rv" style="--tint:${t}" href="https://www.godespro.com/product-catalog">${ph(f)}<div class="ct"><h3>${n}</h3><span>${d}</span></div><span class="go" aria-hidden="true">→</span></a>`).join('');
+  ['Screen printing','Bold, durable prints for any run size','svc-screenprint.jpg','#262427','startaproject'],
+  ['Embroidery','Stitched logos for polos and outerwear','svc-embroidery.jpg','#233c78','startaproject'],
+  ['Custom design','Our team turns your idea into print-ready art','svc-design.jpg','#414042','startaproject'],
+  ['Team stores','Limited-time stores with optional fundraiser split','svc-teamstore.jpg','#871719','dpstoresetup'],
+  ['Brand stores','Always-open merch, made on demand','svc-brandstore.jpg','#233c78','dpstoresetup'],
+  ['Bulk orders','Uniforms and event shirts, delivered together','svc-bulk.jpg','#262427','startaproject']];
+document.getElementById('cats').innerHTML=CATS.map(([n,d,f,t,u])=>`<a class="cat rv" style="--tint:${t}" href="https://www.godespro.com/${u}">${ph(f)}<div class="ct"><h3>${n}</h3><span>${d}</span></div><span class="go" aria-hidden="true">→</span></a>`).join('');
 
-const WHO=[
-  ['Teams & leagues','Uniforms, warm-ups and fan gear','who-teams.jpg'],
-  ['Schools','Spirit wear and fundraisers','who-schools.jpg'],
-  ['Businesses','Staff polos and branded merch','who-business.jpg'],
-  ['Run & fitness clubs','Club tees and event shirts','who-clubs.jpg'],
-  ['Events','Races, reunions and charity days','who-events.jpg']];
-document.getElementById('rail').innerHTML=WHO.map(([t,s,f])=>`<article class="tile">${ph(f)}<div class="t"><b>${t}</b><span>${s}</span></div></article>`).join('');
+const FLOW=[
+  ['Launch','We set up your store with your logo, products and pricing','flow-launch.jpg'],
+  ['Share','Send one link to your team, parents, staff or fans','flow-share.jpg'],
+  ['Order','Everyone shops and pays online, no forms or cash','flow-order.jpg'],
+  ['Print','We produce every order in our shop','flow-print.jpg'],
+  ['Deliver','Bagged by name for bulk drop-off, or shipped to each buyer','flow-deliver.jpg']];
+document.getElementById('rail').innerHTML=FLOW.map(([t,s,f],i)=>`<article class="tile">${ph(f)}<div class="t"><b><span class="n">${i+1}</span>${t}</b><span>${s}</span></div></article>`).join('');
 
 const STEPS=[['Talk','Send your logo, idea or a rough sketch. We help pick the right garments.'],['Proof','We mock it up on the actual product so you see it before it is made.'],['Produce','Made and finished in our shop, checked piece by piece.'],['Deliver','Pick up, bulk delivery, or shipped straight to each person.']];
 document.getElementById('steps').innerHTML=STEPS.map(([h,p])=>`<div class="step rv"><h3>${h}</h3><p>${p}</p></div>`).join('');
@@ -350,7 +349,7 @@ const G={tee:'M30 18l-14 7 5 12 7-3v32h28V34l7 3 5-12-14-7c-2 4-6 6-12 6s-10-2-1
 const ITEMS=[['Team hoodie','hood','#233c78'],['Practice tee','tee','#871719'],['Staff polo','polo','#262427'],['Fan tee','tee','#9aa6c4'],['Grey hoodie','hood','#a9a9ae'],['White polo','polo','#e9ecf3'],['Long sleeve','tee','#233c78'],['Kids tee','tee','#871719']];
 document.getElementById('feed').innerHTML=ITEMS.map(([n,g,c])=>`<div class="prod"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="${G[g]}" fill="${c}" stroke="rgba(0,0,0,.08)"/><circle cx="40" cy="38" r="5" fill="#fff" opacity=".7"/></svg><b>${n}</b><span>Add to cart</span></div>`).join('');
 
-const MQ=['Custom tees','Hoodies','Polos','Uniforms','Performance wear','Team stores','Fundraisers','Merch drops'];
+const MQ=['Screen printing','Embroidery','Custom design','Team stores','Brand stores','Fundraisers','Uniforms','Bulk orders'];
 const half=MQ.map(w=>`<span>${w}</span><img src="${A}symbol-white.png" alt="">`).join('');
 document.getElementById('marq').innerHTML=`<div>${half}</div><div>${half}</div>`;
 document.getElementById('yr').textContent=new Date().getFullYear();
